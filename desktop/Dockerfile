@@ -9,5 +9,5 @@ RUN apt-get update \
         cups-daemon cups-filters cups-filters-core-drivers ghostscript libgs10 libgs10-common libspectre1 \
         okular kdegraphics-thumbnailers 'libreoffice*' python3-uno firefox \
     && apt-get clean \
-    && rm -rf /var/lib/apt/lists/* /var/cache/apt/* /var/log/apt/* /var/log/dpkg.log
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/* /var/log/apt/* /var/log/dpkg.log /usr/bin/pebble /var/lib/pebble
 USER 1000

@@ -15,7 +15,7 @@ All images except `base-static` carry `ca-certificates`, `tzdata` and a `nonroot
 
 ## desktop-hardened: the one exception
 
-`ghcr.io/dorskfr/desktop-hardened:<upstream-tag>` is `ghcr.io/selkies-project/selkies-egl-desktop` (Ubuntu 26.04, pinned by digest) with `apt upgrade` applied and the compilers, binutils, libc and kernel headers, git, printing, LibreOffice, Okular and Firefox purged. It is the shared base for the GPU desktops that stream a game through selkies.
+`ghcr.io/dorskfr/desktop-hardened:<upstream-tag>` is `ghcr.io/selkies-project/selkies-egl-desktop` (Ubuntu 26.04, pinned by digest) with `apt upgrade` applied and the compilers, binutils, libc and kernel headers, git, printing, LibreOffice, Okular and Firefox purged, and the unused Pebble service manager removed. It is the shared base for the GPU desktops that stream a game through selkies.
 
 It does not meet the zero-total gate. A full KDE Plasma, Wine and GStreamer desktop carries hundreds of Ubuntu CVEs that have no fix yet, and no smaller base can run it. Its own workflow (`.github/workflows/desktop.yml`) gates instead on:
 
