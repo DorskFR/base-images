@@ -13,13 +13,13 @@ Every tag also has a dated `<tag>-YYYYMMDD` variant. Consumers pin by digest.
 
 All images except `base-static` carry `ca-certificates`, `tzdata` and a `nonroot` user (uid/gid 65532). `base-node` and `base-python` are runtime images: install dependencies in a builder stage and copy them in.
 
-## base-glibc: built from source
+## base-glibc and base-python-media: built from source
 
 | Image | Tags | Contents |
 |---|---|---|
 | `base-glibc` | `2.44` | glibc, GCC runtime (`libstdc++`, `libgcc_s`, `libgomp`), CA bundle, tzdata, `nonroot` |
 | `base-glibc-python` | `3.14` | + CPython, OpenSSL 3.5, zlib, libffi, xz, bzip2, sqlite, expat, mpdecimal |
-| `base-glibc-python` | `3.14-ffmpeg` | + ffmpeg and its shared libraries, native codecs only |
+| `base-python-media` | `3.14` | + ffmpeg 9.1 with libopus and NVENC/NVDEC (driver ≥ 570), espeak-ng with its data (`PHONEMIZER_ESPEAK_LIBRARY` is set) |
 
 For software that needs glibc: CUDA/torch and other manylinux wheels, dynamically linked binaries. Every component is compiled from the upstream release pinned by SHA-256 in `glibc/sources.tsv` (`glibc/Dockerfile`); nothing from the Debian builder ships. No shell and no package manager; the images run as uid 65532.
 
@@ -42,7 +42,7 @@ FROM ghcr.io/dorskfr/base-glibc-python:3.14@sha256:...
 COPY --from=build /opt/venv /opt/venv
 ```
 
-CUDA comes from the `nvidia-*` wheels and the driver from the node's container runtime; there is no CUDA in the base.
+CUDA comes from the `nvidia-*` wheels and the driver from the node's container runtime; there is no CUDA in the base. NVENC/NVDEC load the encoder library from the driver at runtime, so the pod needs `NVIDIA_DRIVER_CAPABILITIES=compute,utility,video`. Without a GPU the other codecs still work.
 
 ## desktop-hardened: the one exception
 

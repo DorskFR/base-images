@@ -43,20 +43,33 @@ sbom = json.load(open("/usr/share/base-images/sbom.cdx.json"))
 names = {c["name"] for c in sbom["components"]}
 assert {"glibc", "gcc", "python", "openssl"} <= names, names
 
-if "--ffmpeg" in sys.argv:
-    assert "ffmpeg" in names
+if "--media" in sys.argv:
+    assert {"ffmpeg", "opus", "espeak-ng"} <= names, names
     with tempfile.TemporaryDirectory() as d:
-        out = os.path.join(d, "a.m4a")
-        subprocess.run(
-            ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=d=1", "-c:a", "aac", out],
-            check=True,
-        )
-        probe = subprocess.run(
-            ["ffprobe", "-v", "error", "-show_entries", "stream=codec_name", "-of", "json", out],
-            check=True, capture_output=True, text=True,
-        )
-        assert json.loads(probe.stdout)["streams"][0]["codec_name"] == "aac"
+        for codec, ext in (("aac", "m4a"), ("libopus", "opus")):
+            out = os.path.join(d, "a." + ext)
+            subprocess.run(
+                ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=d=1", "-c:a", codec, out],
+                check=True,
+            )
+            probe = subprocess.run(
+                ["ffprobe", "-v", "error", "-show_entries", "stream=codec_name", "-of", "json", out],
+                check=True, capture_output=True, text=True,
+            )
+            assert json.loads(probe.stdout)["streams"][0]["codec_name"] == codec.removeprefix("lib")
+    encoders = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], check=True, capture_output=True, text=True).stdout
+    assert all(e in encoders for e in ("h264_nvenc", "hevc_nvenc", "av1_nvenc")), "nvenc"
+    hwaccels = subprocess.run(["ffmpeg", "-hide_banner", "-hwaccels"], check=True, capture_output=True, text=True).stdout
+    assert "cuda" in hwaccels, hwaccels
     sonames = [f for f in os.listdir("/usr/local/lib") if re.fullmatch(r"libavcodec\.so\.\d+", f)]
     ctypes.CDLL(sonames[0])
+
+    espeak = ctypes.CDLL(os.environ["PHONEMIZER_ESPEAK_LIBRARY"])
+    assert espeak.espeak_Initialize(1, 0, None, 0) > 0
+    assert espeak.espeak_SetVoiceByName(b"fr") == 0
+    espeak.espeak_TextToPhonemes.restype = ctypes.c_char_p
+    text = ctypes.c_char_p("bonjour".encode())
+    phonemes = espeak.espeak_TextToPhonemes(ctypes.byref(text), 1, 0x02).decode()
+    assert phonemes.strip(), phonemes
 
 print("ok", sys.version.split()[0], ssl.OPENSSL_VERSION, sqlite3.sqlite_version)
