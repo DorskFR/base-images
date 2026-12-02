@@ -1,0 +1,92 @@
+name: glibc
+
+on:
+  push:
+    branches: [main]
+    paths: ["glibc/**", "scripts/**", ".github/workflows/glibc.yml"]
+  pull_request:
+    paths: ["glibc/**", "scripts/**", ".github/workflows/glibc.yml"]
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  TRIVY_VERSION: 0.76.1
+  CACHE: ghcr.io/dorskfr/base-glibc-cache:buildcache
+
+jobs:
+  cve:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Gate tests
+        run: python3 -m unittest scripts/test_cve_gate.py
+
+      - name: Gate on zero untriaged NVD CVEs
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: python3 scripts/cve_gate.py glibc/sources.tsv glibc/triage.json
+
+  image:
+    needs: cve
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install trivy
+        run: |
+          cd "$RUNNER_TEMP"
+          base=https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}
+          curl -sSfLO "$base/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl -sSfLO "$base/trivy_${TRIVY_VERSION}_checksums.txt"
+          grep " trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz$" "trivy_${TRIVY_VERSION}_checksums.txt" | sha256sum -c -
+          tar -xzf "trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" trivy
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Log in to ghcr
+        if: github.event_name != 'pull_request'
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build and test
+        run: |
+          docker buildx create --use --driver docker-container
+          export_cache=""
+          if [ "${{ github.event_name }}" != pull_request ]; then
+            export_cache="--cache-to type=registry,ref=$CACHE,mode=max"
+          fi
+          docker buildx build -f glibc/Dockerfile --target test-ffmpeg --cache-from "type=registry,ref=$CACHE" $export_cache .
+          for t in test-glibc test-python; do
+            docker buildx build -f glibc/Dockerfile --target "$t" --cache-from "type=registry,ref=$CACHE" .
+          done
+          for t in base-glibc base-glibc-python base-glibc-python-ffmpeg; do
+            docker buildx build -f glibc/Dockerfile --target "$t" --cache-from "type=registry,ref=$CACHE" --load -t "candidate:$t" .
+          done
+
+      - name: Trivy
+        run: |
+          for t in base-glibc base-glibc-python base-glibc-python-ffmpeg; do
+            trivy image --scanners vuln --exit-code 1 --format table "candidate:$t"
+          done
+
+      - name: Publish
+        if: github.event_name != 'pull_request'
+        run: |
+          glibc=$(awk -F'\t' '$2 == "glibc" {print $3}' glibc/sources.tsv)
+          python=$(awk -F'\t' '$2 == "python" {split($3, v, "."); print v[1] "." v[2]}' glibc/sources.tsv)
+          stamp=$(date -u +%Y%m%d)
+          push() {
+            for t in "$2" "$2-$stamp"; do
+              docker tag "candidate:$1" "ghcr.io/dorskfr/$3:$t"
+              docker push "ghcr.io/dorskfr/$3:$t"
+            done
+          }
+          push base-glibc "$glibc" base-glibc
+          push base-glibc-python "$python" base-glibc-python
+          push base-glibc-python-ffmpeg "$python-ffmpeg" base-glibc-python

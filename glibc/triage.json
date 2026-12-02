@@ -1,0 +1,55 @@
+[
+  {
+    "cve": "CVE-2010-4756",
+    "component": "glibc",
+    "status": "disputed",
+    "reason": "glob() resource use on patterns that match nothing; upstream treats it as expected behaviour and never changed it. NVD lists it for every glibc version.",
+    "ref": "https://bugzilla.redhat.com/show_bug.cgi?id=681681"
+  },
+  {
+    "cve": "CVE-2026-5435",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44",
+    "reason": "NVD records no end version.",
+    "ref": "https://sourceware.org/bugzilla/show_bug.cgi?id=34033"
+  },
+  {
+    "cve": "CVE-2026-6238",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44",
+    "reason": "NVD records no end version; its own description says 2.0.1 to 2.43.",
+    "ref": "https://sourceware.org/bugzilla/show_bug.cgi?id=34069"
+  },
+  {
+    "cve": "CVE-2023-4039",
+    "component": "gcc",
+    "status": "not_affected",
+    "reason": "AArch64 stack protector only; these images are x86_64.",
+    "ref": "https://developer.arm.com/Arm%20Security%20Center/GCC%20Stack%20Protector%20Vulnerability%20AArch64"
+  },
+  {
+    "cve": "CVE-2025-25468",
+    "component": "ffmpeg",
+    "status": "fixed",
+    "fixed_in": "8.0",
+    "reason": "NVD uses a date as the end version. Fix commit d5873be is in n8.0 and later.",
+    "ref": "https://git.ffmpeg.org/gitweb/ffmpeg.git/commit/d5873be583ada9e1fb887e2fe8dcfd4b12e0efcd"
+  },
+  {
+    "cve": "CVE-2025-25469",
+    "component": "ffmpeg",
+    "status": "fixed",
+    "fixed_in": "8.0",
+    "reason": "NVD uses a date as the end version. Fix commit d5873be is in n8.0 and later.",
+    "ref": "https://git.ffmpeg.org/gitweb/ffmpeg.git/commit/d5873be583ada9e1fb887e2fe8dcfd4b12e0efcd"
+  },
+  {
+    "cve": "CVE-2026-119586",
+    "component": "sqlite",
+    "status": "not_affected",
+    "reason": "In the sqlite3 command-line shell, which is not shipped; the image test asserts it is absent.",
+    "ref": "https://www.vulncheck.com/advisories/sqlite-cli-through-3.54.1-command-injection-via-recover-output"
+  }
+]
