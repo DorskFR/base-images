@@ -12,8 +12,9 @@ FROM builder AS fetch
 COPY glibc/sources.tsv /sources.tsv
 RUN set -eu; mkdir /src; cd /src; \
     grep -v '^#' /sources.tsv | while IFS="$(printf '\t')" read -r layer name version nvd url sha; do \
-      curl -fsSL --retry 5 -o "${url##*/}" "$url"; \
-      echo "$sha  ${url##*/}" | sha256sum -c -; \
+      file="${url##*/}"; case "$file" in [0-9]*) file="$name-$file";; esac; \
+      curl -fsSL --retry 5 -o "$file" "$url"; \
+      echo "$sha  $file" | sha256sum -c -; \
     done
 
 FROM builder AS sbom
@@ -22,7 +23,7 @@ COPY scripts/sbom.py /sbom.py
 RUN mkdir /sbom \
  && python3 /sbom.py /sources.tsv glibc > /sbom/glibc.cdx.json \
  && python3 /sbom.py /sources.tsv glibc python > /sbom/python.cdx.json \
- && python3 /sbom.py /sources.tsv glibc python ffmpeg > /sbom/ffmpeg.cdx.json
+ && python3 /sbom.py /sources.tsv glibc python media > /sbom/media.cdx.json
 
 FROM builder AS gcc
 COPY --from=fetch /src/gcc-*.tar.xz /src/
@@ -128,18 +129,43 @@ RUN set -eu; cd /usr/local; \
     mkdir -p /pyroot/usr; cp -a /usr/local /pyroot/usr/local; \
     ln -sf python3 /pyroot/usr/local/bin/python
 
-FROM zlib AS ffmpeg
-COPY --from=fetch /src/ffmpeg-*.tar.xz /src/
+FROM zlib AS opus
+COPY --from=fetch /src/opus-*.tar.gz /src/
+RUN set -eu; mkdir /build; cd /build; tar -xzf /src/opus-*.tar.gz --strip-components=1; \
+    ./configure --prefix=/usr/local --libdir=/usr/local/lib --disable-static --disable-doc \
+      --disable-extra-programs; \
+    make -j"$(nproc)"; make install; rm -rf /build
+
+FROM opus AS ffmpeg
+COPY --from=fetch /src/nv-codec-headers-*.tar.gz /src/ffmpeg-*.tar.xz /src/
+RUN set -eu; mkdir /nv; cd /nv; tar -xzf /src/nv-codec-headers-*.tar.gz --strip-components=1; \
+    make PREFIX=/usr/local install; rm -rf /nv
 RUN set -eu; mkdir /build; cd /build; tar -xf /src/ffmpeg-*.tar.xz --strip-components=1; \
     ./configure --prefix=/usr/local --libdir=/usr/local/lib --enable-shared --disable-static \
       --disable-debug --disable-doc --disable-ffplay --disable-autodetect --enable-zlib \
+      --enable-libopus --enable-ffnvcodec --enable-nvenc --enable-nvdec --enable-cuvid \
       --extra-cflags=-I/usr/local/include --extra-ldflags="-L/usr/local/lib -Wl,-rpath=/usr/local/lib"; \
     make -j"$(nproc)"; make install; rm -rf /build; \
     mkdir -p /ffroot/usr/local/bin /ffroot/usr/local/lib; \
     cp -a /usr/local/bin/ffmpeg /usr/local/bin/ffprobe /ffroot/usr/local/bin/; \
-    cp -a /usr/local/lib/libav*.so* /usr/local/lib/libsw*.so* /ffroot/usr/local/lib/; \
-    cp -a /usr/local/include /ffroot/usr/local/include; rm -f /ffroot/usr/local/include/z*.h; \
+    cp -a /usr/local/lib/libav*.so* /usr/local/lib/libsw*.so* /usr/local/lib/libopus.so* /ffroot/usr/local/lib/; \
+    cp -a /usr/local/include /ffroot/usr/local/include; rm -rf /ffroot/usr/local/include/z*.h /ffroot/usr/local/include/ffnvcodec; \
     strip --strip-unneeded /ffroot/usr/local/bin/* /ffroot/usr/local/lib/*.so.*[0-9]
+
+FROM builder AS espeak
+RUN apt-get update && apt-get install -y --no-install-recommends autoconf automake libtool \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=fetch /src/espeak-ng-*.tar.gz /src/
+RUN set -eu; mkdir /build; cd /build; tar -xzf /src/espeak-ng-*.tar.gz --strip-components=1; \
+    ./autogen.sh; \
+    ./configure --prefix=/usr/local --libdir=/usr/local/lib --disable-static --without-pcaudio \
+      --without-sonic --without-speechplayer --without-mbrola --without-klatt; \
+    make; make install; rm -rf /build; \
+    mkdir -p /esroot/usr/local/lib /esroot/usr/local/share /esroot/usr/local/include; \
+    cp -a /usr/local/lib/libespeak-ng.so* /esroot/usr/local/lib/; \
+    cp -a /usr/local/share/espeak-ng-data /esroot/usr/local/share/; \
+    cp -a /usr/local/include/espeak-ng /esroot/usr/local/include/; \
+    strip --strip-unneeded /esroot/usr/local/lib/*.so.*[0-9]
 
 FROM builder AS ldcache-python
 COPY --from=rootfs /rootfs/ /t/
@@ -147,8 +173,9 @@ COPY --from=python /pyroot/ /t/
 COPY --from=glibc /tools/ldconfig /ldconfig
 RUN /ldconfig -r /t
 
-FROM ldcache-python AS ldcache-ffmpeg
+FROM ldcache-python AS ldcache-media
 COPY --from=ffmpeg /ffroot/ /t/
+COPY --from=espeak /esroot/ /t/
 RUN /ldconfig -r /t
 
 FROM scratch AS base-glibc
@@ -162,10 +189,12 @@ COPY --from=ldcache-python /t/etc/ld.so.cache /etc/ld.so.cache
 COPY --from=sbom /sbom/python.cdx.json /usr/share/base-images/sbom.cdx.json
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
-FROM base-glibc-python AS base-glibc-python-ffmpeg
+FROM base-glibc-python AS base-python-media
 COPY --from=ffmpeg /ffroot/ /
-COPY --from=ldcache-ffmpeg /t/etc/ld.so.cache /etc/ld.so.cache
-COPY --from=sbom /sbom/ffmpeg.cdx.json /usr/share/base-images/sbom.cdx.json
+COPY --from=espeak /esroot/ /
+COPY --from=ldcache-media /t/etc/ld.so.cache /etc/ld.so.cache
+COPY --from=sbom /sbom/media.cdx.json /usr/share/base-images/sbom.cdx.json
+ENV PHONEMIZER_ESPEAK_LIBRARY=/usr/local/lib/libespeak-ng.so.1
 
 FROM builder AS hello
 COPY glibc/test/hello.cc /hello.cc
@@ -179,6 +208,6 @@ FROM base-glibc-python AS test-python
 COPY glibc/test/smoke.py /smoke.py
 RUN ["python3", "/smoke.py"]
 
-FROM base-glibc-python-ffmpeg AS test-ffmpeg
+FROM base-python-media AS test-media
 COPY glibc/test/smoke.py /smoke.py
-RUN ["python3", "/smoke.py", "--ffmpeg"]
+RUN ["python3", "/smoke.py", "--media"]

@@ -61,17 +61,17 @@ jobs:
           if [ "${{ github.event_name }}" != pull_request ]; then
             export_cache="--cache-to type=registry,ref=$CACHE,mode=max"
           fi
-          docker buildx build -f glibc/Dockerfile --target test-ffmpeg --cache-from "type=registry,ref=$CACHE" $export_cache .
+          docker buildx build -f glibc/Dockerfile --target test-media --cache-from "type=registry,ref=$CACHE" $export_cache .
           for t in test-glibc test-python; do
             docker buildx build -f glibc/Dockerfile --target "$t" --cache-from "type=registry,ref=$CACHE" .
           done
-          for t in base-glibc base-glibc-python base-glibc-python-ffmpeg; do
+          for t in base-glibc base-glibc-python base-python-media; do
             docker buildx build -f glibc/Dockerfile --target "$t" --cache-from "type=registry,ref=$CACHE" --load -t "candidate:$t" .
           done
 
       - name: Trivy
         run: |
-          for t in base-glibc base-glibc-python base-glibc-python-ffmpeg; do
+          for t in base-glibc base-glibc-python base-python-media; do
             trivy image --scanners vuln --exit-code 1 --format table "candidate:$t"
           done
 
@@ -89,4 +89,4 @@ jobs:
           }
           push base-glibc "$glibc" base-glibc
           push base-glibc-python "$python" base-glibc-python
-          push base-glibc-python-ffmpeg "$python-ffmpeg" base-glibc-python
+          push base-python-media "$python" base-python-media

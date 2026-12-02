@@ -12,4 +12,7 @@ python	sqlite	3.54.1	cpe:sqlite:sqlite	https://sqlite.org/2026/sqlite-autoconf-3
 python	expat	2.11.0	cpe:libexpat_project:libexpat	https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz	61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa
 python	mpdecimal	4.0.1	keyword:mpdecimal	https://www.bytereef.org/software/mpdecimal/releases/mpdecimal-4.0.1.tar.gz	96d33abb4bb0070c7be0fed4246cd38416188325f820468214471938545b1ac8
 python	python	3.14.10	cpe:python:python	https://www.python.org/ftp/python/3.14.10/Python-3.14.10.tar.xz	de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032
-ffmpeg	ffmpeg	9.1	cpe:ffmpeg:ffmpeg	https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz	1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
+media	ffmpeg	9.1	cpe:ffmpeg:ffmpeg	https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz	1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
+media	opus	1.5.2	cpe:opus-codec:opus	https://github.com/xiph/opus/releases/download/v1.5.2/opus-1.5.2.tar.gz	65c1d2f78b9f2fb20082c38cbe47c951ad5839345876e46941612ee87f9a7ce1
+media	nv-codec-headers	13.0.19.1	none	https://github.com/FFmpeg/nv-codec-headers/releases/download/n13.0.19.1/nv-codec-headers-13.0.19.1.tar.gz	eab9d02d461035a4baded23d4f2e2834e5b17934820b79cea45baaf0c85383eb
+media	espeak-ng	1.52.0	cpe:espeak-ng:espeak-ng	https://github.com/espeak-ng/espeak-ng/archive/refs/tags/1.52.0.tar.gz	bb4338102ff3b49a81423da8a1a158b420124b055b60fa76cfb4b18677130a23
