@@ -151,6 +151,12 @@ class ResolveTest(unittest.TestCase):
         self.assertEqual(self.inspect("1970-01-01T00:00:00Z"), ("sha256:aa", "—"))
 
 
+class RunTest(unittest.TestCase):
+    def test_failure_carries_stderr(self):
+        with self.assertRaisesRegex(RuntimeError, "exited 3: boom"):
+            report.run("sh", "-c", "echo boom >&2; exit 3")
+
+
 class TargetsTest(unittest.TestCase):
     def test_tags_come_from_the_repo(self):
         got = {(t["image"], t["source"]) for t in report.targets(ROOT)}

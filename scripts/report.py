@@ -51,7 +51,10 @@ def targets(root):
 
 
 def run(*cmd):
-    return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError(f"{' '.join(cmd)} exited {r.returncode}: {r.stderr.strip()}")
+    return r.stdout
 
 
 def resolve(ref):
@@ -73,7 +76,7 @@ def count_trivy(report):
 
 
 def scan_trivy(ref):
-    out = run("trivy", "image", "--quiet", "--skip-db-update", "--image-src", "remote", "--scanners", "vuln",
+    out = run("trivy", "image", "--quiet", "--skip-db-update", "--cache-backend", "memory", "--image-src", "remote", "--scanners", "vuln",
               "--timeout", "30m", "--format", "json", ref)
     return count_trivy(json.loads(out))
 
