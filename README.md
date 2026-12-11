@@ -20,15 +20,15 @@ Vulnerabilities in the digest each tag points to now, rescanned daily by [`repor
 
 | Image | Digest | Built | Critical | High | Medium | Low | Fixable | Source |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| `base-alpine:3.24` | [`aef022b62760`](https://github.com/DorskFR/base-images/pkgs/container/base-alpine) | 2026-12-11 | 0 | 0 | 0 | 0 | 0 | Trivy |
-| `base-node:26` | [`1588d4eba258`](https://github.com/DorskFR/base-images/pkgs/container/base-node) | 2026-12-11 | 0 | 0 | 0 | 0 | 0 | Trivy |
-| `base-python:3.14` | [`01a1001f028a`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-11 | 0 | 0 | 0 | 0 | 0 | Trivy |
-| `base-python:3.15` | [`28a8961494d4`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-11 | 0 | 0 | 0 | 0 | 0 | Trivy |
+| `base-alpine:3.24` | [`600fdc3809a6`](https://github.com/DorskFR/base-images/pkgs/container/base-alpine) | 2026-12-11 | 0 | 0 | 0 | 0 | 0 | Trivy |
+| `base-node:26` | [`e502a3c21c50`](https://github.com/DorskFR/base-images/pkgs/container/base-node) | 2026-12-11 | 0 | 0 | 0 | 0 | 0 | Trivy |
+| `base-python:3.14` | [`4be029db38bd`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-11 | 0 | 0 | 0 | 0 | 0 | Trivy |
+| `base-python:3.15` | [`59f55273be15`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-11 | 0 | 0 | 0 | 0 | 0 | Trivy |
 | `base-static:debian13` | [`1306fdf38923`](https://github.com/DorskFR/base-images/pkgs/container/base-static) | — | 0 | 0 | 0 | 0 | 0 | Trivy |
 | `base-glibc:2.44` | [`a37fb741af1f`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc) | 2026-12-02 | 0 | 0 | 0 | 0 | — | NVD, 4 triaged |
 | `base-glibc-python:3.14` | [`8add68a6c60e`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc-python) | 2026-12-02 | 0 | 0 | 0 | 0 | — | NVD, 5 triaged |
 | `base-python-media:3.14` | [`93d16d784bef`](https://github.com/DorskFR/base-images/pkgs/container/base-python-media) | 2026-12-02 | 0 | 0 | 0 | 0 | — | NVD, 7 triaged |
-| `desktop-hardened:26.04-20261129140527` | [`08bf872c7c7f`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2026-12-04 | 0 | 16 | 1555 | 78 | 244 | Trivy |
+| `desktop-hardened:26.04-20261129140527` | [`08bf872c7c7f`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2026-12-04 | 0 | 16 | 1580 | 78 | 251 | Trivy |
 <!-- cve-report:end -->
 
 ## base-glibc and base-python-media: built from source
