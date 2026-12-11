@@ -85,6 +85,21 @@ class NvdTest(unittest.TestCase):
         ])
 
 
+class CachedNvdTest(unittest.TestCase):
+    def test_repeated_queries_hit_nvd_once(self):
+        class Counting(FakeNvd):
+            calls = 0
+
+            def records(self, params):
+                Counting.calls += 1
+                return super().records(params)
+
+        nvd = report.CachedNvd(Counting({"x": [cve("CVE-1")]}))
+        for _ in range(3):
+            self.assertEqual(nvd.records({"keywordSearch": "x"}), [cve("CVE-1")])
+        self.assertEqual(Counting.calls, 1)
+
+
 class RenderTest(unittest.TestCase):
     def test_trivy_row(self):
         self.assertEqual(

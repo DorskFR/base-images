@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(__file__))
 import cve_gate  # noqa: E402
@@ -72,7 +73,7 @@ def count_trivy(report):
 
 
 def scan_trivy(ref):
-    out = run("trivy", "image", "--quiet", "--image-src", "remote", "--scanners", "vuln",
+    out = run("trivy", "image", "--quiet", "--skip-db-update", "--image-src", "remote", "--scanners", "vuln",
               "--timeout", "30m", "--format", "json", ref)
     return count_trivy(json.loads(out))
 
@@ -96,6 +97,22 @@ def sbom_components(sbom, sources):
             nvd = "cpe:" + ":".join(c["cpe"].split(":")[3:5])
         out.append({"name": c["name"], "version": c["version"], "nvd": nvd or "none"})
     return out
+
+
+class CachedNvd:
+    def __init__(self, nvd):
+        self.nvd, self.seen = nvd, {}
+
+    def _memo(self, key, fn):
+        if key not in self.seen:
+            self.seen[key] = fn()
+        return self.seen[key]
+
+    def records(self, params):
+        return self._memo(("records", tuple(sorted(params.items()))), lambda: self.nvd.records(params))
+
+    def product_exists(self, vendor, product):
+        return self._memo(("product", vendor, product), lambda: self.nvd.product_exists(vendor, product))
 
 
 def count_nvd(components, triage, nvd):
@@ -171,18 +188,28 @@ def main():
     sources = cve_gate.load_sources(os.path.join(args.root, "glibc/sources.tsv"), set())
     with open(os.path.join(args.root, "glibc/triage.json")) as f:
         triage = json.load(f)
-    nvd = cve_gate.Nvd(os.environ.get("NVD_API_KEY") or None)
-    rows = []
-    for t in targets(args.root):
-        ref = f"{REGISTRY}/{t['image']}:{t['tag']}"
-        t["digest"], t["created"] = resolve(ref)
+    nvd = CachedNvd(cve_gate.Nvd(os.environ.get("NVD_API_KEY") or None))
+
+    def scan(t):
+        t["digest"], t["created"] = resolve(f"{REGISTRY}/{t['image']}:{t['tag']}")
         pinned = f"{REGISTRY}/{t['image']}@{t['digest']}"
         if t["source"] == "trivy":
             t["counts"] = scan_trivy(pinned)
         else:
             t["counts"] = count_nvd(sbom_components(read_sbom(pinned), sources), triage, nvd)
         print(render_row(t), flush=True)
-        rows.append(t)
+        return t
+
+    def scan_all(ts):
+        return [scan(t) for t in ts]
+
+    rows = targets(args.root)
+    run("trivy", "image", "--download-db-only", "--quiet")
+    with ThreadPoolExecutor() as pool:
+        jobs = [pool.submit(scan, t) for t in rows if t["source"] == "trivy"]
+        jobs.append(pool.submit(scan_all, [t for t in rows if t["source"] == "nvd"]))
+        for j in jobs:
+            j.result()
     path = os.path.join(args.root, "README.md")
     with open(path) as f:
         readme = f.read()
