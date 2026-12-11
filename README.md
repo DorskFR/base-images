@@ -13,6 +13,11 @@ Every tag also has a dated `<tag>-YYYYMMDD` variant. Consumers pin by digest.
 
 All images except `base-static` carry `ca-certificates`, `tzdata` and a `nonroot` user (uid/gid 65532). `base-node` and `base-python` are runtime images: install dependencies in a builder stage and copy them in.
 
+## Current vulnerabilities
+
+<!-- cve-report:start -->
+<!-- cve-report:end -->
+
 ## base-glibc and base-python-media: built from source
 
 | Image | Tags | Contents |

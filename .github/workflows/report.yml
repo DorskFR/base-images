@@ -1,0 +1,74 @@
+name: report
+
+on:
+  workflow_run:
+    workflows: [build, glibc, desktop]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths: ["scripts/report.py", "scripts/test_report.py", "scripts/cve_gate.py", "glibc/triage.json", ".github/workflows/report.yml"]
+  pull_request:
+    paths: ["scripts/report.py", "scripts/test_report.py", "scripts/cve_gate.py", "glibc/triage.json", ".github/workflows/report.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: report-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+
+env:
+  TRIVY_VERSION: 0.76.1
+
+jobs:
+  readme:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name != 'pull_request' && 'main' || '' }}
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost
+
+      - name: Install trivy
+        run: |
+          cd "$RUNNER_TEMP"
+          base=https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}
+          curl -sSfLO "$base/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl -sSfLO "$base/trivy_${TRIVY_VERSION}_checksums.txt"
+          grep " trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz$" "trivy_${TRIVY_VERSION}_checksums.txt" | sha256sum -c -
+          tar -xzf "trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" trivy
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: Tests
+        run: python3 -m unittest scripts/test_report.py scripts/test_cve_gate.py
+
+      - name: Scan published digests
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          python3 scripts/report.py
+          sed -n '/<!-- cve-report:start -->/,/<!-- cve-report:end -->/p' README.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit README
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet README.md; then echo "table unchanged"; exit 0; fi
+          jq -n \
+            --arg repo "$GITHUB_REPOSITORY" \
+            --arg head "$(git rev-parse HEAD)" \
+            --arg readme "$(base64 -w0 README.md)" \
+            '{
+              query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { url } } }",
+              variables: {input: {
+                branch: {repositoryNameWithOwner: $repo, branchName: "main"},
+                expectedHeadOid: $head,
+                message: {headline: "readme: refresh CVE table"},
+                fileChanges: {additions: [{path: "README.md", contents: $readme}]}
+              }}
+            }' | gh api graphql --input -

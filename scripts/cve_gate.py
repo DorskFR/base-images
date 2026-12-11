@@ -64,32 +64,40 @@ class Nvd:
                 time.sleep(10 * (attempt + 1))
         raise SystemExit(f"NVD unreachable for {url}")
 
-    def cves(self, params):
+    def records(self, params):
         found, start = [], 0
         while True:
             d = self.get("cves", {**params, "noRejected": "", "startIndex": start, "resultsPerPage": 2000})
-            found += [v["cve"]["id"] for v in d["vulnerabilities"]]
+            found += [v["cve"] for v in d["vulnerabilities"]]
             start += d["resultsPerPage"]
             if start >= d["totalResults"]:
                 return found
+
+    def cves(self, params):
+        return [r["id"] for r in self.records(params)]
 
     def product_exists(self, vendor, product):
         d = self.get("cpes", {"cpeMatchString": f"cpe:2.3:a:{vendor}:{product}", "resultsPerPage": 1})
         return d["totalResults"] > 0
 
 
-def lookup(nvd, comp):
+def query(nvd, comp):
     kind, _, arg = comp["nvd"].partition(":")
     if kind == "none":
         return None
     if kind == "keyword":
-        return nvd.cves({"keywordSearch": arg})
+        return {"keywordSearch": arg}
     if kind == "cpe":
         vendor, product = arg.split(":")
         if not nvd.product_exists(vendor, product):
             raise SystemExit(f"{comp['name']}: cpe:2.3:a:{vendor}:{product} is not in the NVD dictionary")
-        return nvd.cves({"cpeName": f"cpe:2.3:a:{vendor}:{product}:{comp['version']}:*:*:*:*:*:*:*", "isVulnerable": ""})
+        return {"cpeName": f"cpe:2.3:a:{vendor}:{product}:{comp['version']}:*:*:*:*:*:*:*", "isVulnerable": ""}
     raise SystemExit(f"{comp['name']}: unknown nvd column {comp['nvd']!r}")
+
+
+def lookup(nvd, comp):
+    q = query(nvd, comp)
+    return None if q is None else nvd.cves(q)
 
 
 def judge(comp, cve, triage):
