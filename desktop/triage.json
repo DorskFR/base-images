@@ -1,0 +1,9 @@
+[
+  {
+    "cve": "CVE-2026-138158",
+    "packages": ["libgphoto2-6t64", "libgphoto2-l10n", "libgphoto2-port12t64"],
+    "severity": "MEDIUM",
+    "reason": "Fix 2.5.33-1ubuntu1.3 is listed by the Ubuntu tracker but not yet in resolute-updates or resolute-security, so apt upgrade cannot install it. wine-staging depends on libgphoto2, so it cannot be purged.",
+    "ref": "https://ubuntu.com/security/CVE-2026-138158"
+  }
+]
