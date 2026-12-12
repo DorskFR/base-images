@@ -64,11 +64,16 @@ CUDA comes from the `nvidia-*` wheels and the driver from the node's container r
 
 ## desktop-hardened: the one exception
 
-`ghcr.io/dorskfr/desktop-hardened:<upstream-tag>` is `ghcr.io/selkies-project/selkies-egl-desktop` (Ubuntu 26.04, pinned by digest) with `apt upgrade` applied and the compilers, binutils, libc and kernel headers, git, printing, LibreOffice, Okular and Firefox purged, and the unused Pebble service manager removed. It is the shared base for the GPU desktops that stream a game through selkies.
+`ghcr.io/dorskfr/desktop-hardened:<upstream-tag>` is `ghcr.io/selkies-project/selkies-egl-desktop` (Ubuntu 26.04, pinned by digest) with `apt upgrade` applied and the compilers, binutils, libc and kernel headers, git, printing, LibreOffice, Okular, Firefox, Lutris and WebKitGTK purged, and the unused Pebble service manager removed. It is the shared base for the GPU desktops that stream a game through selkies.
 
-It does not meet the zero-total gate. A full KDE Plasma, Wine and GStreamer desktop carries hundreds of Ubuntu CVEs that have no fix yet, and no smaller base can run it. Its own workflow (`.github/workflows/desktop.yml`) gates instead on:
+It does not meet the zero-total gate. A full KDE Plasma, Wine and GStreamer desktop carries hundreds of Ubuntu CVEs that have no fix yet, and no smaller base can run it. Its own workflow (`.github/workflows/desktop.yml`) gates instead, through `scripts/desktop_gate.py`, on:
 
-- zero fixable vulnerabilities (`trivy --ignore-unfixed --exit-code 1`)
-- `linux-libc-dev`, `gcc`, `binutils` and `libc6-dev` absent, with no `gcc`, `cc`, `ld` or `as` on the PATH
+| Finding | Gate |
+|---|---|
+| Critical or High, fixed or not | blocks publishing: upgrade or purge the package |
+| Medium, Low or Unknown with a fix | blocks unless [`desktop/triage.json`](desktop/triage.json) records why it cannot be cleared, with a reference |
+| Medium or Low without a fix | passes; counted by Ubuntu status in the job summary |
+
+and on `linux-libc-dev`, `gcc`, `binutils` and `libc6-dev` being absent, with no `gcc`, `cc`, `ld` or `as` on the PATH. A triage entry that no longer matches is reported as a note so it can be removed.
 
 `cpp` and `gdb` stay because `x11-xserver-utils` (xrdb) and `plasma-workspace` depend on them. The image is rebuilt daily like the others. Moving to a newer upstream means bumping the `FROM` tag and digest in `desktop/Dockerfile`.

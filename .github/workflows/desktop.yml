@@ -42,8 +42,13 @@ jobs:
           echo "TAG=$tag" >> "$GITHUB_ENV"
           docker build --no-cache -t candidate:desktop desktop
 
-      - name: Gate on zero fixable vulnerabilities
-        run: trivy image --timeout 30m --scanners vuln --ignore-unfixed --exit-code 1 --format table candidate:desktop
+      - name: Test gate
+        run: python3 -m unittest scripts/test_desktop_gate.py
+
+      - name: Gate on severity
+        run: |
+          trivy image --timeout 30m --scanners vuln --format json -o "$RUNNER_TEMP/trivy.json" candidate:desktop
+          python3 scripts/desktop_gate.py "$RUNNER_TEMP/trivy.json" desktop/triage.json
 
       - name: Gate on no toolchain
         run: |
