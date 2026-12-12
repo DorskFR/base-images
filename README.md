@@ -28,7 +28,7 @@ Vulnerabilities in the digest each tag points to now, rescanned daily by [`repor
 | `base-glibc:2.44` | [`a37fb741af1f`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc) | 2026-12-02 | 0 | 0 | 0 | 0 | — | NVD, 4 triaged |
 | `base-glibc-python:3.14` | [`8add68a6c60e`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc-python) | 2026-12-02 | 0 | 0 | 0 | 0 | — | NVD, 5 triaged |
 | `base-python-media:3.14` | [`93d16d784bef`](https://github.com/DorskFR/base-images/pkgs/container/base-python-media) | 2026-12-02 | 0 | 0 | 0 | 0 | — | NVD, 7 triaged |
-| `desktop-hardened:26.04-20261210143958` | [`928f54db60f2`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2026-12-12 | 0 | 0 | 1292 | 73 | 3 | Trivy |
+| `desktop-hardened:26.04-20261210143958` | [`915631eca5e7`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2026-12-12 | 0 | 0 | 1292 | 73 | 3 | Trivy |
 <!-- cve-report:end -->
 
 ## base-glibc and base-python-media: built from source
