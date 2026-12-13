@@ -16,14 +16,14 @@ All images except `base-static` carry `ca-certificates`, `tzdata` and a `nonroot
 ## Current vulnerabilities
 
 <!-- cve-report:start -->
-Vulnerabilities in the digest each tag points to now, rescanned daily by [`report.yml`](https://github.com/DorskFR/base-images/actions/workflows/report.yml). Last change: 2026-12-12.
+Vulnerabilities in the digest each tag points to now, rescanned daily by [`report.yml`](https://github.com/DorskFR/base-images/actions/workflows/report.yml). Last change: 2026-12-13.
 
 | Image | Digest | Built | Critical | High | Medium | Low | Fixable | Source |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| `base-alpine:3.24` | [`190ea46b8ab4`](https://github.com/DorskFR/base-images/pkgs/container/base-alpine) | 2026-12-12 | 0 | 0 | 0 | 0 | 0 | Trivy |
-| `base-node:26` | [`dbf39e27c55c`](https://github.com/DorskFR/base-images/pkgs/container/base-node) | 2026-12-12 | 0 | 0 | 0 | 0 | 0 | Trivy |
-| `base-python:3.14` | [`2decabc5502b`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-12 | 0 | 0 | 0 | 0 | 0 | Trivy |
-| `base-python:3.15` | [`784a65ca6989`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-12 | 0 | 0 | 0 | 0 | 0 | Trivy |
+| `base-alpine:3.24` | [`74d8512ddecc`](https://github.com/DorskFR/base-images/pkgs/container/base-alpine) | 2026-12-13 | 0 | 0 | 0 | 0 | 0 | Trivy |
+| `base-node:26` | [`30e3c6ca69d7`](https://github.com/DorskFR/base-images/pkgs/container/base-node) | 2026-12-13 | 0 | 0 | 0 | 0 | 0 | Trivy |
+| `base-python:3.14` | [`6974a0eb3b24`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-13 | 0 | 0 | 0 | 0 | 0 | Trivy |
+| `base-python:3.15` | [`fa540645d57a`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-13 | 0 | 0 | 0 | 0 | 0 | Trivy |
 | `base-static:debian13` | [`1306fdf38923`](https://github.com/DorskFR/base-images/pkgs/container/base-static) | — | 0 | 0 | 0 | 0 | 0 | Trivy |
 | `base-glibc:2.44` | [`a37fb741af1f`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc) | 2026-12-02 | 0 | 0 | 0 | 0 | — | NVD, 4 triaged |
 | `base-glibc-python:3.14` | [`8add68a6c60e`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc-python) | 2026-12-02 | 0 | 0 | 0 | 0 | — | NVD, 5 triaged |
