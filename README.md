@@ -5,8 +5,8 @@ Minimal, hardened base images published to `ghcr.io/dorskfr`. An image is publis
 | Image | Tags | Upstream |
 |---|---|---|
 | `base-alpine` | `3.24` | `alpine:3.24` |
-| `base-node` | `26` | `node:26-alpine`, without npm, npx, corepack and yarn |
-| `base-python` | `3.14`, `3.15` | `python:<v>-alpine`, without pip |
+| `base-node` | `26` | `node:26-alpine3.24`, without npm, npx, corepack and yarn |
+| `base-python` | `3.14`, `3.15` | `python:<v>-alpine3.24`, without pip |
 | `base-static` | `debian13` | `gcr.io/distroless/static-debian13:nonroot` |
 
 Every tag also has a dated `<tag>-YYYYMMDD` variant. Consumers pin by digest.

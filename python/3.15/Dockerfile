@@ -1,4 +1,4 @@
-FROM python:3.15-alpine@sha256:f45f653bdb4fe612ace86462b88f185fbcd54d2a000bff80be87fc09e1605732
+FROM python:3.15-alpine3.24@sha256:550c6ac9dec1fe3330ce2d0e5532f1455f3ef81b16a4b0c23f41e7ea19edf919
 RUN apk upgrade --no-cache \
  && apk add --no-cache ca-certificates tzdata \
  && python -m pip uninstall -y pip \
