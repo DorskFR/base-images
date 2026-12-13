@@ -72,6 +72,7 @@ jobs:
       - name: Trivy
         run: |
           for t in base-glibc base-glibc-python base-python-media; do
+            test "$(docker image inspect -f '{{.Config.User}}' "candidate:$t")" = 65532:65532
             trivy image --scanners vuln --exit-code 1 --format table "candidate:$t"
           done
 

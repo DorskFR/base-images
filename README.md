@@ -1,6 +1,6 @@
 # base-images
 
-Hardened base images published to `ghcr.io/dorskfr`. An image is published only when Trivy reports zero vulnerabilities, fixed or not, at every severity. They are rebuilt daily so OS package fixes land without a commit.
+Minimal, hardened base images published to `ghcr.io/dorskfr`. An image is published only when every required check passes and no known vulnerability remains that is not recorded, with a reason, in a triage file. They are rebuilt daily, and the table below rescans what each tag points to. A zero there means no scanner or advisory source found anything; it is not a proof of absence.
 
 | Image | Tags | Upstream |
 |---|---|---|
@@ -11,7 +11,14 @@ Hardened base images published to `ghcr.io/dorskfr`. An image is published only 
 
 Every tag also has a dated `<tag>-YYYYMMDD` variant. Consumers pin by digest.
 
-All images except `base-static` carry `ca-certificates`, `tzdata` and a `nonroot` user (uid/gid 65532). `base-node` and `base-python` are runtime images: install dependencies in a builder stage and copy them in.
+All images except `base-static` carry `ca-certificates`, `tzdata` and a `nonroot` user (uid/gid 65532). Every image runs as 65532 by default. `base-node` and `base-python` are runtime images: install dependencies in a builder stage and copy them in. A stage that installs packages switches to root and back:
+
+```dockerfile
+FROM ghcr.io/dorskfr/base-alpine:3.24@sha256:...
+USER root
+RUN apk add --no-cache ...
+USER 65532:65532
+```
 
 ## Current vulnerabilities
 
