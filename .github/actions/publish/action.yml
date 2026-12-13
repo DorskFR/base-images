@@ -1,0 +1,81 @@
+name: publish
+description: Push a scanned candidate, prove the pushed digest is that candidate, sign it and attach SBOM and provenance attestations
+
+inputs:
+  candidate:
+    description: Local image that passed the gates
+    required: true
+  image:
+    description: Repository, e.g. ghcr.io/dorskfr/base-alpine
+    required: true
+  tags:
+    description: Space-separated tags
+    required: true
+  sbom:
+    description: CycloneDX SBOM of the candidate
+    required: true
+  token:
+    description: Token with packages:write
+    required: true
+
+outputs:
+  digest:
+    description: Pushed manifest digest
+    value: ${{ steps.push.outputs.digest }}
+
+runs:
+  using: composite
+  steps:
+    - id: push
+      shell: bash
+      env:
+        CANDIDATE: ${{ inputs.candidate }}
+        IMAGE: ${{ inputs.image }}
+        TAGS: ${{ inputs.tags }}
+        TOKEN: ${{ inputs.token }}
+      run: |
+        set -euo pipefail
+        echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        echo "$TOKEN" | cosign login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        digest=""
+        for t in $TAGS; do
+          docker tag "$CANDIDATE" "$IMAGE:$t"
+          docker push --quiet "$IMAGE:$t"
+          d=$(docker buildx imagetools inspect "$IMAGE:$t" --format '{{json .Manifest}}' | jq -r .digest)
+          if [ -n "$digest" ] && [ "$d" != "$digest" ]; then echo "$IMAGE:$t is $d, expected $digest" >&2; exit 1; fi
+          digest=$d
+        done
+        manifest=$(docker buildx imagetools inspect --raw "$IMAGE@$digest")
+        if jq -e '.manifests' >/dev/null <<<"$manifest"; then
+          platform=$(jq -r '[.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64")][0].digest' <<<"$manifest")
+          manifest=$(docker buildx imagetools inspect --raw "$IMAGE@$platform")
+        fi
+        pushed=$(jq -r .config.digest <<<"$manifest")
+        scanned=$(docker image inspect -f '{{.Id}}' "$CANDIDATE")
+        if [ "$scanned" != "$pushed" ] && [ "$scanned" != "$digest" ]; then
+          echo "pushed config $pushed is not the scanned candidate $scanned" >&2
+          exit 1
+        fi
+        echo "digest=$digest" >> "$GITHUB_OUTPUT"
+        echo "$IMAGE@$digest: config $pushed matches the scanned candidate" >> "$GITHUB_STEP_SUMMARY"
+
+    - shell: bash
+      env:
+        REF: ${{ inputs.image }}@${{ steps.push.outputs.digest }}
+        SBOM: ${{ inputs.sbom }}
+      run: |
+        set -euo pipefail
+        cosign sign --yes "$REF"
+        cosign attest --yes --type cyclonedx --predicate "$SBOM" "$REF"
+        identity="https://github.com/$GITHUB_REPOSITORY/.github/workflows/"
+        issuer=https://token.actions.githubusercontent.com
+        cosign verify --certificate-identity-regexp "^$identity" --certificate-oidc-issuer "$issuer" "$REF" >/dev/null
+        cosign verify-attestation --type cyclonedx --certificate-identity-regexp "^$identity" \
+          --certificate-oidc-issuer "$issuer" "$REF" >/dev/null
+        echo "$REF: signature and SBOM attestation verified" >> "$GITHUB_STEP_SUMMARY"
+
+    - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+      with:
+        subject-name: ${{ inputs.image }}
+        subject-digest: ${{ steps.push.outputs.digest }}
+        push-to-registry: true

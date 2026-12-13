@@ -1,6 +1,6 @@
 # base-images
 
-Minimal, hardened base images published to `ghcr.io/dorskfr`. An image is published only when every required check passes and no known vulnerability remains that is not recorded, with a reason, in a triage file. They are rebuilt daily, and the table below rescans what each tag points to. A zero there means no scanner or advisory source found anything; it is not a proof of absence.
+Minimal, hardened base images published to `ghcr.io/dorskfr`. An image is published only when every required check passes and no known vulnerability remains that is not recorded, with a reason, in a triage file. They are rebuilt daily, signed, and the table below rescans what each tag points to. A zero there means no scanner or advisory source found anything; it is not a proof of absence.
 
 | Image | Tags | Upstream |
 |---|---|---|
@@ -19,6 +19,39 @@ USER root
 RUN apk add --no-cache ...
 USER 65532:65532
 ```
+
+## How an image gets published
+
+Each candidate passes every gate below before it is pushed. The same checks rescan the published digests daily.
+
+| Gate | What it proves | Script |
+|---|---|---|
+| Non-root | the default user is not root | workflow step |
+| Contents | every ELF file is owned by an OS package or matches `inventory/<image>.txt`, and every library it needs resolves inside the image | `scripts/inventory.py` |
+| Runtime | the Node.js or CPython the image actually runs (`node --version`, `python3`) has no newer security release in its line (nodejs.org) or no newer patch release (python.org), and the line is not end-of-life | `scripts/runtime_gate.py` |
+| Vulnerabilities | Trivy and Grype (on a Syft SBOM) find nothing open; each found an OS package inventory; their databases are under 48 h old | `scripts/scan_gate.py` |
+| Sources | every input in `glibc/sources.tsv` is the latest upstream release of its track, and NVD has nothing open for it | `scripts/upstream.py`, `scripts/cve_gate.py` |
+
+A finding is closed only by an entry in `alpine/triage.json`, `glibc/triage.json` or `desktop/triage.json`, each with a reason and a reference:
+
+| Status | Meaning | Scope |
+|---|---|---|
+| `fixed` | scanner false positive: the shipped version carries the fix (`fixed_in`, one version per release line) | until the version drops below it |
+| `not_affected`, `disputed` | the vulnerable code is not shipped or not reachable | the assessed `versions`, until `expires` |
+| `accepted` | really vulnerable, no fix exists for the shipped line | the assessed `versions`, until `expires`; counted in the table |
+
+Publishing pushes the candidate, checks that the pushed config digest is the one that was scanned, signs it with cosign (keyless, GitHub OIDC), and attaches the CycloneDX SBOM and SLSA build provenance. The scan results of every run are kept as workflow artifacts for 90 days. To verify an image:
+
+```sh
+cosign verify ghcr.io/dorskfr/base-alpine@sha256:... \
+  --certificate-identity-regexp '^https://github.com/DorskFR/base-images/.github/workflows/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+gh attestation verify oci://ghcr.io/dorskfr/base-alpine@sha256:... --owner DorskFR
+```
+
+### Updates
+
+`update.yml` runs daily. It opens `bump/digests` when a pinned `FROM` tag has a new digest, and `automerge.yml` merges it once every workflow passed on its head commit and the diff is only `FROM` digest lines. It opens `bump/sources` for new upstream tarballs in `glibc/sources.tsv` (version and SHA-256, checked against the upstream's published hash where there is one) and for new scanner releases (pinned by SHA-256 in `.github/actions/scanners`); that PR always needs a human review. Dependabot bumps the GitHub Actions.
 
 ## Current vulnerabilities
 
@@ -48,12 +81,9 @@ Vulnerabilities in the digest each tag points to now, rescanned daily by [`repor
 
 For software that needs glibc: CUDA/torch and other manylinux wheels, dynamically linked binaries. Every component is compiled from the upstream release pinned by SHA-256 in `glibc/sources.tsv` (`glibc/Dockerfile`); nothing from the Debian builder ships. No shell and no package manager; the images run as uid 65532.
 
-Trivy finds nothing to scan in a source-built image, so the gate is `scripts/cve_gate.py`: each component's CPE at its exact version is matched against NVD, and any CVE fails the build unless `glibc/triage.json` resolves it.
+Trivy finds nothing to scan in a source-built image and Grype only recognises the CPython and ffmpeg binaries, so `scripts/cve_gate.py` also matches each component's CPE at its exact version against NVD (by keyword for mpdecimal, which NVD has no product for), and `scripts/upstream.py` fails when a component is behind its upstream release: NVD often has no CPE data for a CVE in its first weeks, and upstream security fixes always ship as a new release. Binaries Syft finds must match the versions declared in `sources.tsv`. The SBOM in the image (`/usr/share/base-images/sbom.cdx.json`) records the declared sources, the compiler and the SHA-256 of `glibc/Dockerfile`.
 
-- `fixed`: the shipped version must be at least `fixed_in`. Used when NVD's record has no or a wrong end version.
-- `not_affected` or `disputed`: needs a reason and a reference.
-
-Components NVD has no product for (mpdecimal) are checked by keyword instead. The gate also runs daily on the published pins, so a new CVE turns the workflow red without a commit. Images are rebuilt only when `sources.tsv` changes: bump the version and SHA-256 there.
+The source gates also run daily on main, so a new CVE or upstream release turns the workflow red without a commit, and `update.yml` proposes the bump.
 
 Python apps build their venv in a builder stage that has the same interpreter, then copy it in:
 

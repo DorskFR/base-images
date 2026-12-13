@@ -2,11 +2,12 @@
 """Gate a Trivy JSON report for desktop-hardened.
 
 CRITICAL and HIGH fail whether or not a fix exists. A fixable MEDIUM, LOW or
-UNKNOWN fails unless triage.json explains why it cannot be cleared. Unfixed
+UNKNOWN fails unless an unexpired triage.json entry explains why it cannot be cleared. Unfixed
 MEDIUM and LOW pass and are summarised by status.
 """
 import argparse
 import collections
+import datetime
 import json
 import os
 import sys
@@ -32,9 +33,12 @@ def findings(report):
             }
 
 
-def triaged(f, triage):
+def triaged(f, triage, today=None):
+    today = today or datetime.date.today()
     for t in triage:
-        if t["cve"] == f["cve"] and f["pkg"] in t["packages"] and t.get("reason") and t.get("ref"):
+        if t["cve"] != f["cve"] or f["pkg"] not in t["packages"] or not t.get("reason") or not t.get("ref"):
+            continue
+        if t.get("expires") and datetime.date.fromisoformat(t["expires"]) >= today:
             return t
     return None
 

@@ -1,0 +1,35 @@
+name: scanners
+description: Install trivy, grype, syft and cosign at pinned versions and SHA-256
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TRIVY_VERSION: 0.77.0
+        TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+        GRYPE_VERSION: 0.122.1
+        GRYPE_SHA256: f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538
+        SYFT_VERSION: 1.57.2
+        SYFT_SHA256: ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b
+        COSIGN_VERSION: 3.1.6
+        COSIGN_SHA256: 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6
+      run: |
+        set -euo pipefail
+        bin="$RUNNER_TEMP/scanners"
+        mkdir -p "$bin"
+        cd "$bin"
+        fetch() {
+          curl -sSfL -o "$2" "$1"
+          echo "$3  $2" | sha256sum -c -
+        }
+        fetch "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" trivy.tgz "$TRIVY_SHA256"
+        fetch "https://github.com/anchore/grype/releases/download/v${GRYPE_VERSION}/grype_${GRYPE_VERSION}_linux_amd64.tar.gz" grype.tgz "$GRYPE_SHA256"
+        fetch "https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}/syft_${SYFT_VERSION}_linux_amd64.tar.gz" syft.tgz "$SYFT_SHA256"
+        fetch "https://github.com/sigstore/cosign/releases/download/v${COSIGN_VERSION}/cosign-linux-amd64" cosign "$COSIGN_SHA256"
+        tar -xzf trivy.tgz trivy
+        tar -xzf grype.tgz grype
+        tar -xzf syft.tgz syft
+        chmod +x cosign
+        rm trivy.tgz grype.tgz syft.tgz
+        echo "$bin" >> "$GITHUB_PATH"

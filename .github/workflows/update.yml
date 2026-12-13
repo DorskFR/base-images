@@ -1,0 +1,118 @@
+name: update
+
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  issues: write
+
+jobs:
+  bump:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: update-${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: digests
+            args: --digests
+            branch: bump/digests
+            title: "Refresh base image digests (same tags)"
+            label: automerge
+            intro: >-
+              Same-tag digest refresh of the pinned `FROM` images. automerge.yml squash-merges this PR
+              once build, glibc and desktop pass on its head commit.
+          - name: sources
+            args: --sources --tools
+            branch: bump/sources
+            title: "Upstream source and scanner updates (manual review required)"
+            label: needs-review
+            intro: >-
+              New upstream source tarballs and/or scanner binaries. This PR is never merged automatically:
+              read the upstream release notes and check the release is genuine (a compromised upstream or
+              scanner release passes every checksum) before merging.
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+      BRANCH: ${{ matrix.branch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Tests
+        run: python3 -m unittest scripts/test_upstream.py
+
+      - name: Bump
+        id: bump
+        run: |
+          status=0
+          python3 scripts/bump.py ${{ matrix.args }} --summary "$RUNNER_TEMP/summary.md" || status=$?
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          git diff --stat
+
+      - name: Commit, open PR and dispatch checks
+        env:
+          TITLE: ${{ matrix.title }}
+          LABEL: ${{ matrix.label }}
+          INTRO: ${{ matrix.intro }}
+        run: |
+          if git diff --quiet; then echo "nothing to update"; exit 0; fi
+          head=$(git rev-parse HEAD)
+          if git fetch -q --depth 2 origin "$BRANCH" 2>/dev/null \
+            && [ "$(git rev-parse FETCH_HEAD^)" = "$head" ] && git diff --quiet FETCH_HEAD; then
+            echo "$BRANCH already carries this update"; exit 0
+          fi
+
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$BRANCH" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" -f sha="$head" -F force=true >/dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$head" >/dev/null
+          fi
+
+          additions=$(git diff --name-only | while read -r f; do
+            jq -n --arg path "$f" --arg contents "$(base64 -w0 "$f")" '{path: $path, contents: $contents}'
+          done | jq -s .)
+          jq -n \
+            --arg repo "$GITHUB_REPOSITORY" \
+            --arg branch "$BRANCH" \
+            --arg head "$head" \
+            --arg headline "$TITLE" \
+            --argjson additions "$additions" \
+            '{
+              query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+              variables: {input: {
+                branch: {repositoryNameWithOwner: $repo, branchName: $branch},
+                expectedHeadOid: $head,
+                message: {headline: $headline},
+                fileChanges: {additions: $additions}
+              }}
+            }' | gh api graphql --input - -q .data.createCommitOnBranch.commit.oid
+
+          { echo "$INTRO"; echo; cat "$RUNNER_TEMP/summary.md"; } > "$RUNNER_TEMP/body.md"
+          gh label create "$LABEL" --color ededed --force >/dev/null
+          pr=$(gh pr list --head "$BRANCH" --base main --state open --json number -q '.[0].number')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md" --add-label "$LABEL"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md" --label "$LABEL"
+          fi
+
+          for wf in build.yml glibc.yml desktop.yml; do
+            gh workflow run "$wf" --ref "$BRANCH"
+          done
+
+      - name: Fail on lookup errors
+        if: steps.bump.outputs.status != '0'
+        run: |
+          echo "bump.py reported errors; see the job summary" >&2
+          exit 1

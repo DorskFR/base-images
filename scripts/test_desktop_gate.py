@@ -15,7 +15,7 @@ def report(*vulns):
     return {"Results": [{"Target": "os", "Vulnerabilities": list(vulns)}, {"Target": "empty"}]}
 
 
-ENTRY = {"cve": "CVE-M", "packages": ["libm"], "reason": "not in archive", "ref": "https://x"}
+ENTRY = {"cve": "CVE-M", "packages": ["libm"], "reason": "not in archive", "ref": "https://x", "expires": "2999-01-01"}
 
 
 class GateTest(unittest.TestCase):
@@ -38,6 +38,11 @@ class GateTest(unittest.TestCase):
         self.assertEqual(failures, [])
         self.assertEqual(accepted[0][1]["reason"], "not in archive")
         self.assertEqual(stale, [])
+
+    def test_expired_or_undated_triage_does_not_count(self):
+        for entry in ({**ENTRY, "expires": "2000-01-01"}, {k: v for k, v in ENTRY.items() if k != "expires"}):
+            failures, *_ = desktop_gate.gate(report(vuln("CVE-M", "libm", "MEDIUM", "fixed", "2")), [entry])
+            self.assertEqual(len(failures), 1, entry)
 
     def test_triage_without_ref_does_not_count(self):
         entry = {k: v for k, v in ENTRY.items() if k != "ref"}
@@ -71,7 +76,7 @@ class GateTest(unittest.TestCase):
         import json
         with open(os.path.join(os.path.dirname(__file__), "..", "desktop", "triage.json")) as f:
             for t in json.load(f):
-                self.assertTrue(t["cve"] and t["packages"] and t["reason"] and t["ref"], t)
+                self.assertTrue(t["cve"] and t["packages"] and t["reason"] and t["ref"] and t["expires"], t)
 
 
 if __name__ == "__main__":

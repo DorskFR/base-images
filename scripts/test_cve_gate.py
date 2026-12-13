@@ -1,3 +1,5 @@
+import datetime
+import json
 import os
 import sys
 import unittest
@@ -43,14 +45,62 @@ class GateTest(unittest.TestCase):
         self.assertGreater(cve_gate.version_key("2.44"), cve_gate.version_key("2.5"))
         self.assertGreaterEqual(cve_gate.version_key("9.1"), cve_gate.version_key("8.0"))
 
+    def test_version_compare_handles_letters_and_prereleases(self):
+        k = cve_gate.version_key
+        self.assertLess(k("2026e"), k("2026f"))
+        self.assertLess(k("3.15.0rc1"), k("3.15.0"))
+        self.assertLess(k("3.16.0a2"), k("3.16.0"))
+        self.assertLess(k("1.37.0-r9"), k("1.37.0-r32"))
+        self.assertGreater(k("3.14.11"), k("3.14.9"))
+
+    def test_fixed_in_per_release_line(self):
+        self.assertTrue(cve_gate.is_fixed("3.14.11", ["3.14.11", "3.15.3"]))
+        self.assertFalse(cve_gate.is_fixed("3.14.10", ["3.14.11", "3.15.3"]))
+        self.assertFalse(cve_gate.is_fixed("3.15.2", ["3.14.11", "3.15.3"]))
+        self.assertFalse(cve_gate.is_fixed("3.14.11", ["3.16.0"]))
+        self.assertTrue(cve_gate.is_fixed("3.17.0", ["3.14.11", "3.16.0"]))
+
     def test_entry_without_reason_or_ref_fails(self):
         nvd = FakeNvd({GLIBC_CPE: ["CVE-1"]})
-        triage = [{"cve": "CVE-1", "component": "glibc", "status": "disputed", "reason": "", "ref": "u"}]
+        triage = [{"cve": "CVE-1", "component": "glibc", "status": "disputed", "reason": "", "ref": "u",
+                   "versions": ["2.44"], "expires": "2999-01-01"}]
         self.assertEqual(cve_gate.gate([GLIBC], triage, nvd), 1)
+
+    def test_scoped_entry_needs_assessed_version_and_unexpired_date(self):
+        comp = {"name": "python", "version": "3.14.11"}
+        base = {"cve": "CVE-1", "component": "python", "status": "accepted", "reason": "r", "ref": "u"}
+        today = datetime.date(2026, 12, 14)
+        ok = {**base, "versions": ["3.14.11"], "expires": "2027-01-01"}
+        self.assertTrue(cve_gate.judge(comp, "CVE-1", [ok], today)[0])
+        self.assertFalse(cve_gate.judge(comp, "CVE-1", [{**ok, "versions": ["3.14.10"]}], today)[0])
+        self.assertFalse(cve_gate.judge(comp, "CVE-1", [{**ok, "expires": "2026-12-13"}], today)[0])
+        self.assertFalse(cve_gate.judge(comp, "CVE-1", [{k: v for k, v in ok.items() if k != "expires"}], today)[0])
+        for status in ("not_affected", "disputed"):
+            self.assertFalse(cve_gate.judge(comp, "CVE-1", [{**base, "status": status}], today)[0])
+
+    def test_entry_may_cover_several_packages(self):
+        entry = {"cve": "CVE-1", "component": ["busybox", "ssl_client"], "status": "accepted", "versions": ["1"],
+                 "expires": "2999-01-01", "reason": "r", "ref": "u"}
+        self.assertTrue(cve_gate.judge({"name": "ssl_client", "version": "1"}, "CVE-1", [entry])[0])
+        self.assertFalse(cve_gate.judge({"name": "musl", "version": "1"}, "CVE-1", [entry])[0])
+
+    def test_repo_triage_entries_are_complete(self):
+        root = os.path.join(os.path.dirname(__file__), "..")
+        for path in ("glibc/triage.json", "alpine/triage.json"):
+            with open(os.path.join(root, path)) as f:
+                for t in json.load(f):
+                    self.assertTrue(t["reason"] and t["ref"], t)
+                    if t["status"] == "fixed":
+                        self.assertTrue(t["fixed_in"], t)
+                    else:
+                        self.assertIn(t["status"], cve_gate.SCOPED, t)
+                        self.assertTrue(t["versions"], t)
+                        datetime.date.fromisoformat(t["expires"])
 
     def test_entry_for_another_component_does_not_apply(self):
         nvd = FakeNvd({GLIBC_CPE: ["CVE-1"]})
-        triage = [{"cve": "CVE-1", "component": "gcc", "status": "disputed", "reason": "r", "ref": "u"}]
+        triage = [{"cve": "CVE-1", "component": "gcc", "status": "disputed", "reason": "r", "ref": "u",
+                   "versions": ["2.44"], "expires": "2999-01-01"}]
         self.assertEqual(cve_gate.gate([GLIBC], triage, nvd), 1)
 
     def test_unknown_product_is_an_error_not_a_pass(self):

@@ -11,53 +11,96 @@ on:
 permissions:
   contents: read
   packages: write
-
-env:
-  TRIVY_VERSION: 0.76.1
+  id-token: write
+  attestations: write
 
 jobs:
-  image:
+  tests:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 -m unittest discover -s scripts -p 'test_*.py'
+
+  image:
+    needs: tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: base-alpine, context: alpine, tag: "3.24" }
-          - { name: base-node, context: node, tag: "26" }
-          - { name: base-python, context: python/3.14, tag: "3.14" }
-          - { name: base-python, context: python/3.15, tag: "3.15" }
-          - { name: base-static, context: static, tag: "debian13" }
+          - { name: base-alpine, context: alpine, tag: "3.24", inventory: base-alpine, os: alpine, triage: alpine/triage.json }
+          - { name: base-node, context: node, tag: "26", inventory: base-node, os: alpine, triage: alpine/triage.json, runtime: node }
+          - { name: base-python, context: python/3.14, tag: "3.14", inventory: base-python-3.14, os: alpine, triage: alpine/triage.json, runtime: python }
+          - { name: base-python, context: python/3.15, tag: "3.15", inventory: base-python-3.15, os: alpine, triage: alpine/triage.json, runtime: python }
+          - { name: base-static, context: static, tag: "debian13", inventory: base-static, os: debian }
+    env:
+      CANDIDATE: candidate:${{ matrix.tag }}
+      OUT: ${{ github.workspace }}/out
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install trivy
-        run: |
-          cd "$RUNNER_TEMP"
-          base=https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}
-          curl -sSfLO "$base/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
-          curl -sSfLO "$base/trivy_${TRIVY_VERSION}_checksums.txt"
-          grep " trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz$" "trivy_${TRIVY_VERSION}_checksums.txt" | sha256sum -c -
-          tar -xzf "trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" trivy
-          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - uses: ./.github/actions/scanners
 
       - name: Build
-        run: docker build --no-cache -t "candidate:${{ matrix.tag }}" "${{ matrix.context }}"
+        run: docker build --no-cache -t "$CANDIDATE" "${{ matrix.context }}"
 
       - name: Gate on non-root user
         run: |
-          user=$(docker image inspect -f '{{.Config.User}}' "candidate:${{ matrix.tag }}")
+          user=$(docker image inspect -f '{{.Config.User}}' "$CANDIDATE")
           case "${user%%:*}" in ""|0|root) echo "default user is '$user'" >&2; exit 1;; esac
 
-      - name: Gate on zero vulnerabilities
-        run: trivy image --scanners vuln --exit-code 1 --format table "candidate:${{ matrix.tag }}"
+      - name: Gate on image contents
+        run: |
+          mkdir -p "$OUT"
+          python3 scripts/inventory.py "$CANDIDATE" "inventory/${{ matrix.inventory }}.txt" --json "$OUT/inventory.json"
+
+      - name: Gate on runtime release line
+        if: matrix.runtime
+        run: python3 scripts/runtime_gate.py "$CANDIDATE" "${{ matrix.runtime }}" --json "$OUT/runtime.json"
+
+      - name: Scan
+        run: |
+          syft -q "docker:$CANDIDATE" -o "cyclonedx-json=$OUT/sbom.cdx.json" -o "syft-json=$OUT/syft.json"
+          trivy image --quiet --scanners vuln --list-all-pkgs --format json -o "$OUT/trivy.json" "$CANDIDATE"
+          trivy version --format json > "$OUT/trivy-version.json"
+          grype db update
+          grype db status -o json > "$OUT/grype-db.json"
+          grype -q "sbom:$OUT/syft.json" -o json > "$OUT/grype.json"
+
+      - name: Gate on vulnerabilities
+        run: |
+          triage=()
+          if [ -n "${{ matrix.triage }}" ]; then triage=(--triage "${{ matrix.triage }}"); fi
+          python3 scripts/scan_gate.py "${{ matrix.name }}:${{ matrix.tag }}" --os "${{ matrix.os }}" "${triage[@]}" \
+            --trivy "$OUT/trivy.json" --grype "$OUT/grype.json" \
+            --trivy-version "$OUT/trivy-version.json" --grype-db "$OUT/grype-db.json" --json "$OUT/scan.json"
+
+      - name: Stamp
+        id: stamp
+        run: echo "date=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
 
       - name: Publish
-        if: github.event_name != 'pull_request'
-        run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          image=ghcr.io/dorskfr/${{ matrix.name }}
-          stamp=$(date -u +%Y%m%d)
-          for t in "${{ matrix.tag }}" "${{ matrix.tag }}-$stamp"; do
-            docker tag "candidate:${{ matrix.tag }}" "$image:$t"
-            docker push "$image:$t"
-          done
+        id: publish
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: ./.github/actions/publish
+        with:
+          candidate: ${{ env.CANDIDATE }}
+          image: ghcr.io/dorskfr/${{ matrix.name }}
+          tags: ${{ matrix.tag }} ${{ matrix.tag }}-${{ steps.stamp.outputs.date }}
+          sbom: ${{ env.OUT }}/sbom.cdx.json
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Record the published digest
+        if: steps.publish.outputs.digest
+        run: echo "${{ steps.publish.outputs.digest }}" > "$OUT/digest.txt"
+
+      - name: Keep the scan results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scan-${{ matrix.name }}-${{ matrix.tag }}
+          path: out/
+          retention-days: 90
+          if-no-files-found: ignore

@@ -1,0 +1,119 @@
+[
+  {
+    "cve": "CVE-2025-60876",
+    "component": [
+      "busybox",
+      "busybox-binsh",
+      "ssl_client"
+    ],
+    "status": "accepted",
+    "versions": [
+      "1.37.0-r32"
+    ],
+    "expires": "2027-03-14",
+    "reason": "Medium: busybox wget accepts CR/LF in the request target. No fix in Alpine 3.24; the Alpine secdb does not list it, so only Grype reports it.",
+    "ref": "https://nvd.nist.gov/vuln/detail/CVE-2025-60876"
+  },
+  {
+    "cve": "CVE-2026-119586",
+    "component": "sqlite-libs",
+    "status": "not_affected",
+    "versions": [
+      "3.54.1-r0"
+    ],
+    "expires": "2027-06-14",
+    "reason": "In the sqlite3 command-line shell (.recover); sqlite-libs ships only libsqlite3.",
+    "ref": "https://www.vulncheck.com/advisories/sqlite-cli-through-3.54.1-command-injection-via-recover-output"
+  },
+  {
+    "cve": "CVE-2026-16052",
+    "component": "python",
+    "status": "fixed",
+    "fixed_in": [
+      "3.14.11",
+      "3.15.3"
+    ],
+    "reason": "http.cookies Morsel attribute injection. Fixed in 3.14.11 and 3.15.3 per the CPython changelog; scanner data only lists the 3.16 fix.",
+    "ref": "https://github.com/python/cpython/blob/v3.14.11/Misc/NEWS.d/3.14.11.rst"
+  },
+  {
+    "cve": "CVE-2026-115559",
+    "component": "python",
+    "status": "fixed",
+    "fixed_in": [
+      "3.14.11",
+      "3.15.3"
+    ],
+    "reason": "imaplib STARTTLS read-buffer injection. Fixed in 3.14.11 and 3.15.3 per the CPython changelog; scanner data only lists the 3.16 fix.",
+    "ref": "https://github.com/python/cpython/blob/v3.14.11/Misc/NEWS.d/3.14.11.rst"
+  },
+  {
+    "cve": "CVE-2026-115791",
+    "component": "python",
+    "status": "fixed",
+    "fixed_in": [
+      "3.14.11",
+      "3.15.3"
+    ],
+    "reason": "tarfile/zipfile CLI stdlib shadowing. Fixed in 3.14.11 and 3.15.3 per the CPython changelog; scanner data only lists the 3.16 fix.",
+    "ref": "https://github.com/python/cpython/blob/v3.14.11/Misc/NEWS.d/3.14.11.rst"
+  },
+  {
+    "cve": "CVE-2026-116566",
+    "component": "python",
+    "status": "fixed",
+    "fixed_in": [
+      "3.14.11",
+      "3.15.3"
+    ],
+    "reason": "socket.getaddrinfo null-byte truncation. Fixed in 3.14.11 and 3.15.3 per the CPython changelog; scanner data only lists the 3.16 fix.",
+    "ref": "https://github.com/python/cpython/blob/v3.14.11/Misc/NEWS.d/3.14.11.rst"
+  },
+  {
+    "cve": "CVE-2026-107784",
+    "component": "python",
+    "status": "not_affected",
+    "versions": [
+      "3.14.11",
+      "3.15.3"
+    ],
+    "expires": "2027-06-14",
+    "reason": "tarfile drive-relative member names are only dangerous on Windows; these images are Linux.",
+    "ref": "https://nvd.nist.gov/vuln/detail/CVE-2026-107784"
+  },
+  {
+    "cve": "CVE-2026-103995",
+    "component": "python",
+    "status": "accepted",
+    "versions": [
+      "3.14.11",
+      "3.15.3"
+    ],
+    "expires": "2027-03-14",
+    "reason": "Low: http.client chunk-size parsing. Fixed on main only, no 3.14/3.15 release carries it yet.",
+    "ref": "https://nvd.nist.gov/vuln/detail/CVE-2026-103995"
+  },
+  {
+    "cve": "CVE-2026-19552",
+    "component": "python",
+    "status": "accepted",
+    "versions": [
+      "3.14.11",
+      "3.15.3"
+    ],
+    "expires": "2027-03-14",
+    "reason": "Negligible: ssl.get_server_certificate(ca_certs=...) skips the hostname check. Fixed in 3.16 only.",
+    "ref": "https://nvd.nist.gov/vuln/detail/CVE-2026-19552"
+  },
+  {
+    "cve": "CVE-2025-15367",
+    "component": "python",
+    "status": "accepted",
+    "versions": [
+      "3.14.11"
+    ],
+    "expires": "2027-03-14",
+    "reason": "Medium: poplib command injection when a caller passes untrusted input as a command. Fixed in 3.15, not backported to 3.14.",
+    "ref": "https://nvd.nist.gov/vuln/detail/CVE-2025-15367"
+  }
+]
