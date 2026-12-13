@@ -43,6 +43,11 @@ jobs:
       - name: Build
         run: docker build --no-cache -t "candidate:${{ matrix.tag }}" "${{ matrix.context }}"
 
+      - name: Gate on non-root user
+        run: |
+          user=$(docker image inspect -f '{{.Config.User}}' "candidate:${{ matrix.tag }}")
+          case "${user%%:*}" in ""|0|root) echo "default user is '$user'" >&2; exit 1;; esac
+
       - name: Gate on zero vulnerabilities
         run: trivy image --scanners vuln --exit-code 1 --format table "candidate:${{ matrix.tag }}"
 
