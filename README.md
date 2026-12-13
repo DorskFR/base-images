@@ -33,8 +33,8 @@ Vulnerabilities in the digest each tag points to now, rescanned daily by [`repor
 | `base-python:3.15` | [`7ec9971b1417`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-13 | 0 | 0 | 0 | 0 | 0 | Trivy |
 | `base-static:debian13` | [`1306fdf38923`](https://github.com/DorskFR/base-images/pkgs/container/base-static) | — | 0 | 0 | 0 | 0 | 0 | Trivy |
 | `base-glibc:2.44` | [`a37fb741af1f`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc) | 2026-12-02 | 0 | 0 | 0 | 0 | — | NVD, 4 triaged |
-| `base-glibc-python:3.14` | [`8add68a6c60e`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc-python) | 2026-12-02 | 0 | 0 | 0 | 0 | — | NVD, 5 triaged |
-| `base-python-media:3.14` | [`93d16d784bef`](https://github.com/DorskFR/base-images/pkgs/container/base-python-media) | 2026-12-02 | 0 | 0 | 0 | 0 | — | NVD, 7 triaged |
+| `base-glibc-python:3.14` | [`4762df89d5c3`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc-python) | 2026-12-13 | 0 | 0 | 0 | 0 | — | NVD, 5 triaged |
+| `base-python-media:3.14` | [`e1f49c7d299f`](https://github.com/DorskFR/base-images/pkgs/container/base-python-media) | 2026-12-13 | 0 | 0 | 0 | 0 | — | NVD, 7 triaged |
 | `desktop-hardened:26.04-20261210143958` | [`9f1751d0f96c`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2026-12-13 | 0 | 0 | 1292 | 73 | 3 | Trivy |
 <!-- cve-report:end -->
 
