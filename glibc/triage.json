@@ -152,5 +152,16 @@
     "expires": "2027-03-14",
     "reason": "Medium: poplib command injection when a caller passes untrusted input as a command. Fixed in 3.15, not backported to 3.14.",
     "ref": "https://nvd.nist.gov/vuln/detail/CVE-2025-15367"
+  },
+  {
+    "cve": "CVE-2026-137076",
+    "component": "ffmpeg",
+    "status": "accepted",
+    "versions": [
+      "9.1"
+    ],
+    "expires": "2027-03-14",
+    "reason": "Low: avcodec_flush_buffers() keeps the frame pool, so an application that reuses one decoder context across users can leak a previous picture. The fix is an open upstream pull request; no release carries it.",
+    "ref": "https://code.ffmpeg.org/FFmpeg/FFmpeg/pulls/26211"
   }
 ]
