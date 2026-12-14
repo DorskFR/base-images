@@ -1,0 +1,7 @@
+/usr/local/bin/python
+/usr/local/bin/python3
+/usr/local/bin/python3.14
+/usr/local/lib/libpython3.so
+/usr/local/lib/libpython3.14.so
+/usr/local/lib/libpython3.14.so.1.0
+/usr/local/lib/python3.14/lib-dynload/*.so

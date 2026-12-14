@@ -4,7 +4,11 @@
     "component": "glibc",
     "status": "disputed",
     "reason": "glob() resource use on patterns that match nothing; upstream treats it as expected behaviour and never changed it. NVD lists it for every glibc version.",
-    "ref": "https://bugzilla.redhat.com/show_bug.cgi?id=681681"
+    "ref": "https://bugzilla.redhat.com/show_bug.cgi?id=681681",
+    "versions": [
+      "2.44"
+    ],
+    "expires": "2027-06-14"
   },
   {
     "cve": "CVE-2026-5435",
@@ -27,7 +31,11 @@
     "component": "gcc",
     "status": "not_affected",
     "reason": "AArch64 stack protector only; these images are x86_64.",
-    "ref": "https://developer.arm.com/Arm%20Security%20Center/GCC%20Stack%20Protector%20Vulnerability%20AArch64"
+    "ref": "https://developer.arm.com/Arm%20Security%20Center/GCC%20Stack%20Protector%20Vulnerability%20AArch64",
+    "versions": [
+      "16.2.0"
+    ],
+    "expires": "2027-06-14"
   },
   {
     "cve": "CVE-2025-25468",
@@ -50,6 +58,110 @@
     "component": "sqlite",
     "status": "not_affected",
     "reason": "In the sqlite3 command-line shell, which is not shipped; the image test asserts it is absent.",
-    "ref": "https://www.vulncheck.com/advisories/sqlite-cli-through-3.54.1-command-injection-via-recover-output"
+    "ref": "https://www.vulncheck.com/advisories/sqlite-cli-through-3.54.1-command-injection-via-recover-output",
+    "versions": [
+      "3.54.1",
+      "3.55.0"
+    ],
+    "expires": "2027-06-14"
+  },
+  {
+    "cve": "CVE-2026-16052",
+    "component": "python",
+    "status": "fixed",
+    "fixed_in": [
+      "3.14.11",
+      "3.15.3"
+    ],
+    "reason": "http.cookies Morsel attribute injection. Fixed in 3.14.11 and 3.15.3 per the CPython changelog; scanner data only lists the 3.16 fix.",
+    "ref": "https://github.com/python/cpython/blob/v3.14.11/Misc/NEWS.d/3.14.11.rst"
+  },
+  {
+    "cve": "CVE-2026-115559",
+    "component": "python",
+    "status": "fixed",
+    "fixed_in": [
+      "3.14.11",
+      "3.15.3"
+    ],
+    "reason": "imaplib STARTTLS read-buffer injection. Fixed in 3.14.11 and 3.15.3 per the CPython changelog; scanner data only lists the 3.16 fix.",
+    "ref": "https://github.com/python/cpython/blob/v3.14.11/Misc/NEWS.d/3.14.11.rst"
+  },
+  {
+    "cve": "CVE-2026-115791",
+    "component": "python",
+    "status": "fixed",
+    "fixed_in": [
+      "3.14.11",
+      "3.15.3"
+    ],
+    "reason": "tarfile/zipfile CLI stdlib shadowing. Fixed in 3.14.11 and 3.15.3 per the CPython changelog; scanner data only lists the 3.16 fix.",
+    "ref": "https://github.com/python/cpython/blob/v3.14.11/Misc/NEWS.d/3.14.11.rst"
+  },
+  {
+    "cve": "CVE-2026-116566",
+    "component": "python",
+    "status": "fixed",
+    "fixed_in": [
+      "3.14.11",
+      "3.15.3"
+    ],
+    "reason": "socket.getaddrinfo null-byte truncation. Fixed in 3.14.11 and 3.15.3 per the CPython changelog; scanner data only lists the 3.16 fix.",
+    "ref": "https://github.com/python/cpython/blob/v3.14.11/Misc/NEWS.d/3.14.11.rst"
+  },
+  {
+    "cve": "CVE-2026-107784",
+    "component": "python",
+    "status": "not_affected",
+    "versions": [
+      "3.14.11"
+    ],
+    "expires": "2027-06-14",
+    "reason": "tarfile drive-relative member names are only dangerous on Windows; these images are Linux.",
+    "ref": "https://nvd.nist.gov/vuln/detail/CVE-2026-107784"
+  },
+  {
+    "cve": "CVE-2026-103995",
+    "component": "python",
+    "status": "accepted",
+    "versions": [
+      "3.14.11"
+    ],
+    "expires": "2027-03-14",
+    "reason": "Low: http.client chunk-size parsing. Fixed on main only, no 3.14/3.15 release carries it yet.",
+    "ref": "https://nvd.nist.gov/vuln/detail/CVE-2026-103995"
+  },
+  {
+    "cve": "CVE-2026-19552",
+    "component": "python",
+    "status": "accepted",
+    "versions": [
+      "3.14.11"
+    ],
+    "expires": "2027-03-14",
+    "reason": "Negligible: ssl.get_server_certificate(ca_certs=...) skips the hostname check. Fixed in 3.16 only.",
+    "ref": "https://nvd.nist.gov/vuln/detail/CVE-2026-19552"
+  },
+  {
+    "cve": "CVE-2025-15367",
+    "component": "python",
+    "status": "accepted",
+    "versions": [
+      "3.14.11"
+    ],
+    "expires": "2027-03-14",
+    "reason": "Medium: poplib command injection when a caller passes untrusted input as a command. Fixed in 3.15, not backported to 3.14.",
+    "ref": "https://nvd.nist.gov/vuln/detail/CVE-2025-15367"
+  },
+  {
+    "cve": "CVE-2026-137076",
+    "component": "ffmpeg",
+    "status": "accepted",
+    "versions": [
+      "9.1"
+    ],
+    "expires": "2027-03-14",
+    "reason": "Low: avcodec_flush_buffers() keeps the frame pool, so an application that reuses one decoder context across users can leak a previous picture. The fix is an open upstream pull request; no release carries it.",
+    "ref": "https://code.ffmpeg.org/FFmpeg/FFmpeg/pulls/26211"
   }
 ]

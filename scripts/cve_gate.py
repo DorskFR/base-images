@@ -6,11 +6,15 @@ nvd column:
   keyword:<word>          every CVE mentioning the word (for software NVD has no product for)
   none                    data only (tzdata, CA bundle), not checked
 
-A match passes only through a triage.json entry: "fixed" needs the shipped version
->= fixed_in, "not_affected" and "disputed" need a reason and a ref.
+A match passes only through a triage.json entry with a reason and a ref:
+  fixed         the shipped version is at least fixed_in (a version, or one per release line)
+  not_affected  assessed for the shipped version (versions) and not yet past expires
+  disputed      same as not_affected
+  accepted      known vulnerable with no fix in the shipped line; versions and expires
 """
 
 import argparse
+import datetime
 import json
 import os
 import re
@@ -23,8 +27,31 @@ import urllib.request
 NVD = "https://services.nvd.nist.gov/rest/json"
 
 
+PRERELEASE = {"a", "alpha", "b", "beta", "c", "rc", "pre", "preview", "dev"}
+SCOPED = {"not_affected", "disputed", "accepted"}
+
+
 def version_key(v):
-    return tuple(int(x) for x in re.findall(r"\d+", v))
+    key = []
+    for tok in re.findall(r"\d+|[a-z]+", v.lower()):
+        if tok.isdigit():
+            key.append((2, int(tok), ""))
+        else:
+            key.append((0 if tok in PRERELEASE else 1, 0, tok))
+    return tuple(key) + ((1, 0, ""),)
+
+
+def same_line(a, b):
+    return re.findall(r"\d+", a)[:2] == re.findall(r"\d+", b)[:2]
+
+
+def is_fixed(version, fixed_in):
+    if isinstance(fixed_in, str):
+        fixed_in = [fixed_in]
+    line = [f for f in fixed_in if same_line(f, version)]
+    if line:
+        return any(version_key(version) >= version_key(f) for f in line)
+    return all(version_key(version) >= version_key(f) for f in fixed_in)
 
 
 def load_sources(path, layers):
@@ -100,19 +127,33 @@ def lookup(nvd, comp):
     return None if q is None else nvd.cves(q)
 
 
-def judge(comp, cve, triage):
-    entry = next((t for t in triage if t["cve"] == cve and t["component"] == comp["name"]), None)
+def entry_for(triage, cve, name):
+    for t in triage:
+        names = t["component"] if isinstance(t["component"], list) else [t["component"]]
+        if t["cve"] == cve and name in names:
+            return t
+    return None
+
+
+def judge(comp, cve, triage, today=None):
+    entry = entry_for(triage, cve, comp["name"])
     if entry is None:
         return False, "untriaged"
     if not entry.get("reason") or not entry.get("ref"):
         return False, "triage entry needs reason and ref"
     status = entry["status"]
     if status == "fixed":
-        if version_key(comp["version"]) >= version_key(entry["fixed_in"]):
+        if is_fixed(comp["version"], entry["fixed_in"]):
             return True, f"fixed in {entry['fixed_in']}"
         return False, f"fixed in {entry['fixed_in']}, shipping {comp['version']}"
-    if status in ("not_affected", "disputed"):
-        return True, status
+    if status in SCOPED:
+        if comp["version"] not in entry.get("versions", []):
+            return False, f"{status} assessed for {entry.get('versions')}, shipping {comp['version']}: re-assess"
+        expires = entry.get("expires")
+        today = today or datetime.date.today()
+        if not expires or datetime.date.fromisoformat(expires) < today:
+            return False, f"{status} expired on {expires}: re-assess"
+        return True, f"{status} until {expires}"
     return False, f"unknown triage status {status!r}"
 
 
@@ -131,8 +172,8 @@ def gate(components, triage, nvd):
             failures += not ok
     names = {c["name"] for c in components}
     for t in triage:
-        if t["component"] in names and (t["component"], t["cve"]) not in matched:
-            print(f"note: triage entry {t['component']} {t['cve']} no longer matches; remove it")
+        if isinstance(t["component"], str) and t["component"] in names and (t["component"], t["cve"]) not in matched:
+            print(f"note: triage entry {t['component']} {t['cve']} not matched by NVD")
     return failures
 
 

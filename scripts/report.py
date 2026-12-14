@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Rewrite the CVE table in README.md from the digests currently published on ghcr.
 
-Trivy scans the images built from distro packages. The source-built glibc images
-carry an SBOM that Trivy cannot match, so their components are looked up in NVD and
-only CVEs that glibc/triage.json does not resolve are counted.
+Every image is scanned by Trivy and Grype; the source-built glibc images also have
+their SBOM components looked up in NVD. Findings go through the same triage as the
+publishing gates (scan_gate), and Node/CPython runtimes are checked against their
+upstream release lines (runtime_gate).
 """
 
 import argparse
@@ -19,18 +20,19 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(__file__))
 import cve_gate  # noqa: E402
+import runtime_gate  # noqa: E402
+import scan_gate  # noqa: E402
 
 REGISTRY = "ghcr.io/dorskfr"
 REPO = "https://github.com/DorskFR/base-images"
 SEVERITIES = ["CRITICAL", "HIGH", "MEDIUM", "LOW"]
 START = "<!-- cve-report:start -->"
 END = "<!-- cve-report:end -->"
-TRIVY_IMAGES = [
-    ("base-alpine", "3.24"),
-    ("base-node", "26"),
-    ("base-python", "3.14"),
-    ("base-python", "3.15"),
-    ("base-static", "debian13"),
+ALPINE = [
+    ("base-alpine", "3.24", None),
+    ("base-node", "26", "node"),
+    ("base-python", "3.14", "python"),
+    ("base-python", "3.15", "python"),
 ]
 
 
@@ -40,13 +42,13 @@ def targets(root):
     python = ".".join(version["python"].split(".")[:2])
     with open(os.path.join(root, "desktop/Dockerfile")) as f:
         desktop = re.search(r"^FROM [^:\s]+:([^@\s]+)@", f.read(), re.M).group(1)
-    out = [{"image": i, "tag": t, "source": "trivy"} for i, t in TRIVY_IMAGES]
-    out += [
-        {"image": "base-glibc", "tag": version["glibc"], "source": "nvd"},
-        {"image": "base-glibc-python", "tag": python, "source": "nvd"},
-        {"image": "base-python-media", "tag": python, "source": "nvd"},
-        {"image": "desktop-hardened", "tag": desktop, "source": "trivy"},
-    ]
+    out = [{"image": i, "tag": t, "os": "alpine", "triage": "alpine/triage.json", "runtime": r, "nvd": False}
+           for i, t, r in ALPINE]
+    out.append({"image": "base-static", "tag": "debian13", "os": "debian", "triage": None, "runtime": None, "nvd": False})
+    for image, tag, runtime in (("base-glibc", version["glibc"], None), ("base-glibc-python", python, "python"),
+                                ("base-python-media", python, "python")):
+        out.append({"image": image, "tag": tag, "os": "none", "triage": "glibc/triage.json", "runtime": runtime, "nvd": True})
+    out.append({"image": "desktop-hardened", "tag": desktop, "os": "ubuntu", "triage": None, "runtime": None, "nvd": False})
     return out
 
 
@@ -66,19 +68,14 @@ def resolve(ref):
     return digest, "—" if created < "2000" else created
 
 
-def count_trivy(report):
-    counts = Counter()
-    for result in report.get("Results") or []:
-        for v in result.get("Vulnerabilities") or []:
-            counts[v["Severity"]] += 1
-            counts["fixable"] += bool(v.get("FixedVersion"))
-    return counts
-
-
 def scan_trivy(ref):
-    out = run("trivy", "image", "--quiet", "--skip-db-update", "--cache-backend", "memory", "--image-src", "remote", "--scanners", "vuln",
-              "--timeout", "30m", "--format", "json", ref)
-    return count_trivy(json.loads(out))
+    out = run("trivy", "image", "--quiet", "--skip-db-update", "--cache-backend", "memory", "--image-src", "remote",
+              "--scanners", "vuln", "--list-all-pkgs", "--timeout", "30m", "--format", "json", ref)
+    return json.loads(out)
+
+
+def scan_grype(ref):
+    return json.loads(run("grype", "--quiet", f"registry:{ref}", "-o", "json"))
 
 
 def severity(record):
@@ -118,16 +115,24 @@ class CachedNvd:
         return self._memo(("product", vendor, product), lambda: self.nvd.product_exists(vendor, product))
 
 
-def count_nvd(components, triage, nvd):
-    counts = Counter()
+def nvd_findings(components, nvd):
     for comp in components:
         q = cve_gate.query(nvd, comp)
         if q is None:
             continue
         for record in nvd.records(q):
-            ok, _ = cve_gate.judge(comp, record["id"], triage)
-            counts["triaged" if ok else severity(record)] += 1
-    return counts
+            yield {"id": record["id"], "pkg": comp["name"], "version": comp["version"],
+                   "severity": severity(record), "fix": "", "scanner": "nvd"}
+
+
+def runtime_cell(ref, runtime):
+    if not runtime:
+        return "—", []
+    version, _ = runtime_gate.shipped_version(ref, runtime)
+    result = runtime_gate.check(runtime, version)
+    if result["problems"]:
+        return f"{runtime} {version} → {result['latest']} ✗", result["problems"]
+    return f"{runtime} {version} ✓", []
 
 
 def read_sbom(ref):
@@ -145,27 +150,29 @@ def read_sbom(ref):
 def render_row(t):
     c = t["counts"]
     short = t["digest"].split(":")[1][:12]
+    sources = ["Trivy", "Grype"] + (["NVD"] if t["nvd"] else [])
+    if t["runtime"]:
+        sources.append({"node": "nodejs.org", "python": "python.org"}[t["runtime"]])
+    coverage = "; ".join(t["problems"]) if t["problems"] else "complete"
     cells = [
         f"`{t['image']}:{t['tag']}`",
         f"[`{short}`]({REPO}/pkgs/container/{t['image']})",
         t["created"],
         *(str(c[s]) for s in SEVERITIES),
+        str(c["fixable"]),
+        str(c["accepted"]) if t["triage"] else "—",
+        str(c["dismissed"]) if t["triage"] else "—",
+        t["runtime_cell"],
+        ", ".join(sources) + (f", {c['UNKNOWN']} unknown severity" if c["UNKNOWN"] else ""),
+        coverage,
     ]
-    if t["source"] == "trivy":
-        cells.append(str(c["fixable"]))
-        notes = "Trivy"
-    else:
-        cells.append("—")
-        notes = f"NVD, {c['triaged']} triaged" if c["triaged"] else "NVD"
-    if c["UNKNOWN"]:
-        notes += f", {c['UNKNOWN']} unknown severity"
-    cells.append(notes)
     return "| " + " | ".join(cells) + " |"
 
 
 def render_table(rows):
-    head = ["Image", "Digest", "Built", "Critical", "High", "Medium", "Low", "Fixable", "Source"]
-    lines = ["| " + " | ".join(head) + " |", "|" + "---|" * 2 + ":-:|" * 7]
+    head = ["Image", "Digest", "Built", "Critical", "High", "Medium", "Low", "Fixable", "Accepted", "Dismissed",
+            "Runtime", "Sources", "Coverage"]
+    lines = ["| " + " | ".join(head) + " |", "|" + "---|" * 2 + ":-:|" * 9 + "---|" * 2]
     return "\n".join(lines + [render_row(t) for t in rows])
 
 
@@ -174,8 +181,13 @@ def splice(readme, table, today):
     if render_table_of(readme[start:end]) == table:
         return readme
     block = (
-        f"\nVulnerabilities in the digest each tag points to now, rescanned daily by "
-        f"[`report.yml`]({REPO}/actions/workflows/report.yml). Last change: {today}.\n\n{table}\n"
+        f"\nFindings in the digest each tag points to now, rescanned daily by "
+        f"[`report.yml`]({REPO}/actions/workflows/report.yml). Last change: {today}.\n\n"
+        "Severity columns count every known vulnerability, including accepted ones. Accepted: no fix exists for the "
+        "shipped release line, recorded with an expiry. Dismissed: scanner false positives (fixed by a backport, "
+        "not applicable), not counted. Runtime: the Node.js or CPython version against its upstream release line. "
+        "Coverage: whether every expected inventory was found.\n\n"
+        f"{table}\n"
     )
     return readme[:start] + block + readme[end:]
 
@@ -184,33 +196,40 @@ def render_table_of(block):
     return "\n".join(line for line in block.strip().splitlines() if line.startswith("|"))
 
 
+def scan_target(t, root, sources, nvd):
+    t["digest"], t["created"] = resolve(f"{REGISTRY}/{t['image']}:{t['tag']}")
+    pinned = f"{REGISTRY}/{t['image']}@{t['digest']}"
+    trivy, grype = scan_trivy(pinned), scan_grype(pinned)
+    streams = [scan_gate.trivy_findings(trivy), scan_gate.grype_findings(grype)]
+    if t["nvd"]:
+        streams.append(list(nvd_findings(sbom_components(read_sbom(pinned), sources), nvd)))
+    triage = []
+    if t["triage"]:
+        with open(os.path.join(root, t["triage"])) as f:
+            triage = json.load(f)
+    findings = scan_gate.judge(scan_gate.merge(*streams), triage)
+    t["counts"] = scan_gate.counts(findings)
+    t["problems"] = scan_gate.inventory_problems(trivy, grype, t["os"]) if t["os"] != "ubuntu" else []
+    if t["runtime"]:
+        run("docker", "pull", "--quiet", pinned)
+    t["runtime_cell"], runtime_problems = runtime_cell(pinned, t["runtime"])
+    t["problems"] += runtime_problems
+    print(render_row(t), flush=True)
+    return t
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=".")
     args = ap.parse_args()
     sources = cve_gate.load_sources(os.path.join(args.root, "glibc/sources.tsv"), set())
-    with open(os.path.join(args.root, "glibc/triage.json")) as f:
-        triage = json.load(f)
     nvd = CachedNvd(cve_gate.Nvd(os.environ.get("NVD_API_KEY") or None))
-
-    def scan(t):
-        t["digest"], t["created"] = resolve(f"{REGISTRY}/{t['image']}:{t['tag']}")
-        pinned = f"{REGISTRY}/{t['image']}@{t['digest']}"
-        if t["source"] == "trivy":
-            t["counts"] = scan_trivy(pinned)
-        else:
-            t["counts"] = count_nvd(sbom_components(read_sbom(pinned), sources), triage, nvd)
-        print(render_row(t), flush=True)
-        return t
-
-    def scan_all(ts):
-        return [scan(t) for t in ts]
-
     rows = targets(args.root)
     run("trivy", "image", "--download-db-only", "--quiet")
-    with ThreadPoolExecutor() as pool:
-        jobs = [pool.submit(scan, t) for t in rows if t["source"] == "trivy"]
-        jobs.append(pool.submit(scan_all, [t for t in rows if t["source"] == "nvd"]))
+    run("grype", "db", "update")
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        jobs = [pool.submit(scan_target, t, args.root, sources, nvd) for t in rows if not t["nvd"]]
+        jobs.append(pool.submit(lambda: [scan_target(t, args.root, sources, nvd) for t in rows if t["nvd"]]))
         for j in jobs:
             j.result()
     path = os.path.join(args.root, "README.md")

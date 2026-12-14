@@ -19,11 +19,12 @@ RUN set -eu; mkdir /src; cd /src; \
 
 FROM builder AS sbom
 COPY glibc/sources.tsv /sources.tsv
+COPY glibc/Dockerfile /recipe
 COPY scripts/sbom.py /sbom.py
-RUN mkdir /sbom \
- && python3 /sbom.py /sources.tsv glibc > /sbom/glibc.cdx.json \
- && python3 /sbom.py /sources.tsv glibc python > /sbom/python.cdx.json \
- && python3 /sbom.py /sources.tsv glibc python media > /sbom/media.cdx.json
+RUN set -eu; mkdir /sbom; cc="$(gcc --version | head -1)"; \
+    python3 /sbom.py /sources.tsv glibc --compiler "$cc" --recipe /recipe > /sbom/glibc.cdx.json; \
+    python3 /sbom.py /sources.tsv glibc python --compiler "$cc" --recipe /recipe > /sbom/python.cdx.json; \
+    python3 /sbom.py /sources.tsv glibc python media --compiler "$cc" --recipe /recipe > /sbom/media.cdx.json
 
 FROM builder AS gcc
 COPY --from=fetch /src/gcc-*.tar.xz /src/
@@ -113,7 +114,7 @@ RUN set -eu; mkdir /build; cd /build; tar -xf /src/mpdecimal-*.tar.gz --strip-co
     ./configure --prefix=/usr/local --libdir=/usr/local/lib --disable-cxx; \
     make -j"$(nproc)"; make install; rm -rf /build
 RUN set -eu; mkdir /build; cd /build; tar -xf /src/Python-*.tar.xz --strip-components=1; \
-    ./configure --prefix=/usr/local --enable-shared --enable-optimizations --with-lto \
+    ./configure --prefix=/usr/local --enable-shared --with-lto \
       --with-system-expat --with-system-libmpdec --with-openssl=/usr/local --with-ensurepip=no \
       --without-static-libpython \
       CPPFLAGS=-I/usr/local/include LDFLAGS="-L/usr/local/lib -Wl,-rpath=/usr/local/lib"; \

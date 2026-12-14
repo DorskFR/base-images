@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Print a CycloneDX SBOM for the sources.tsv components of the given layers."""
 
+import argparse
+import hashlib
 import json
 import sys
 
@@ -29,16 +31,31 @@ def components(path, layers):
     return out
 
 
-def main():
-    path, layers = sys.argv[1], set(sys.argv[2:])
-    doc = {
+def document(path, layers, compiler=None, recipe=None):
+    metadata = {"component": {"type": "container", "name": "base-glibc-" + "-".join(sorted(layers))}}
+    if compiler:
+        metadata["tools"] = {"components": [{"type": "application", "name": "compiler", "version": compiler}]}
+    if recipe:
+        with open(recipe, "rb") as f:
+            digest = hashlib.sha256(f.read()).hexdigest()
+        metadata["properties"] = [{"name": "base-images:recipe-sha256", "value": digest}]
+    return {
         "bomFormat": "CycloneDX",
         "specVersion": "1.6",
         "version": 1,
-        "metadata": {"component": {"type": "container", "name": "base-glibc-" + "-".join(sorted(layers))}},
+        "metadata": metadata,
         "components": components(path, layers),
     }
-    json.dump(doc, sys.stdout, indent=2)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("sources")
+    ap.add_argument("layers", nargs="+")
+    ap.add_argument("--compiler", help="compiler that built the components, e.g. gcc --version | head -1")
+    ap.add_argument("--recipe", help="Dockerfile whose SHA-256 identifies the build options")
+    args = ap.parse_args()
+    json.dump(document(args.sources, set(args.layers), args.compiler, args.recipe), sys.stdout, indent=2)
     print()
 
 

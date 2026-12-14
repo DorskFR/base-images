@@ -1,0 +1,68 @@
+name: automerge
+
+on:
+  workflow_run:
+    workflows: [build, glibc, desktop]
+    types: [completed]
+    branches: [bump/digests]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: automerge
+
+jobs:
+  digests:
+    if: >-
+      github.event.workflow_run.head_branch == 'bump/digests'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Merge when every check passed on the head commit
+        run: |
+          set -euo pipefail
+          pr=$(gh pr list --head bump/digests --base main --state open --json number,headRefOid \
+            -q ".[] | select(.headRefOid == \"$SHA\") | .number")
+          if [ -z "$pr" ]; then echo "no open bump/digests PR at $SHA"; exit 0; fi
+
+          compare=$(gh api "repos/$GH_REPO/compare/main...$SHA")
+          files=$(jq -r '.files[].filename' <<<"$compare")
+          bad=$(jq -r '.files[] | select((.filename | test("(^|/)Dockerfile$") | not)
+            or ([.patch | split("\n")[] | select(test("^[-+]")) | select(test("^[-+]FROM \\S+:\\S+@sha256:[0-9a-f]{64}( AS \\S+)?$") | not)] | length > 0))
+            | .filename' <<<"$compare")
+          if [ -n "$bad" ]; then echo "PR changes more than FROM digests: $bad" >&2; exit 1; fi
+
+          watched() {
+            case "$1" in
+              glibc) grep -qE '^(glibc/|scripts/|\.github/workflows/glibc\.yml$)' <<<"$files" ;;
+              desktop) grep -qE '^(desktop/|\.github/workflows/desktop\.yml$)' <<<"$files" ;;
+              *) return 0 ;;
+            esac
+          }
+          for wf in build glibc desktop; do
+            run=$(gh api "repos/$GH_REPO/actions/workflows/$wf.yml/runs?head_sha=$SHA&per_page=1" \
+              -q '.workflow_runs[0] // empty | "\(.status) \(.conclusion)"')
+            if [ -z "$run" ]; then
+              if watched "$wf"; then echo "$wf has not run on $SHA yet"; exit 0; fi
+              echo "$wf: no run, watched files unchanged"
+              continue
+            fi
+            case "$run" in
+              "completed success") echo "$wf: success" ;;
+              completed*) echo "$wf concluded '${run#completed }' on $SHA; not merging" >&2; exit 1 ;;
+              *) echo "$wf is $run on $SHA; waiting for it"; exit 0 ;;
+            esac
+          done
+
+          gh pr merge "$pr" --squash --match-head-commit "$SHA" --delete-branch
+          for wf in build.yml glibc.yml desktop.yml; do
+            gh workflow run "$wf" --ref main
+          done

@@ -29,22 +29,10 @@ def v31(sev):
     return [{"cvssData": {"baseSeverity": sev}}]
 
 
-def row(image="base-alpine", source="trivy", **counts):
-    return {"image": image, "tag": "1", "source": source, "digest": "sha256:" + "ab" * 32,
+def row(image="base-alpine", nvd=False, runtime=None, triage="alpine/triage.json", problems=(), **counts):
+    return {"image": image, "tag": "1", "nvd": nvd, "runtime": runtime, "triage": triage, "problems": list(problems),
+            "runtime_cell": f"{runtime} 1 ✓" if runtime else "—", "digest": "sha256:" + "ab" * 32,
             "created": "2026-12-10", "counts": Counter(counts)}
-
-
-class TrivyTest(unittest.TestCase):
-    def test_counts_by_severity_and_fixable(self):
-        rep = {"Results": [
-            {"Vulnerabilities": [{"Severity": "HIGH", "FixedVersion": "1.2"}, {"Severity": "MEDIUM"}]},
-            {"Vulnerabilities": None},
-            {},
-        ]}
-        self.assertEqual(report.count_trivy(rep), Counter(HIGH=1, MEDIUM=1, fixable=1))
-
-    def test_clean_image(self):
-        self.assertEqual(report.count_trivy({"Results": None}), Counter())
 
 
 class SeverityTest(unittest.TestCase):
@@ -60,16 +48,16 @@ class SeverityTest(unittest.TestCase):
 
 
 class NvdTest(unittest.TestCase):
-    def test_triaged_cves_are_not_counted_by_severity(self):
+    def test_nvd_matches_become_findings_with_severity(self):
         comp = {"name": "glibc", "version": "2.44", "nvd": "cpe:gnu:glibc"}
         cpe = "cpe:2.3:a:gnu:glibc:2.44:*:*:*:*:*:*:*"
         nvd = FakeNvd({cpe: [cve("CVE-1", cvssMetricV31=v31("HIGH")), cve("CVE-2", cvssMetricV31=v31("LOW"))]})
-        triage = [{"cve": "CVE-2", "component": "glibc", "status": "disputed", "reason": "r", "ref": "u"}]
-        self.assertEqual(report.count_nvd([comp], triage, nvd), Counter(HIGH=1, triaged=1))
+        got = [(f["id"], f["pkg"], f["severity"]) for f in report.nvd_findings([comp], nvd)]
+        self.assertEqual(got, [("CVE-1", "glibc", "HIGH"), ("CVE-2", "glibc", "LOW")])
 
     def test_data_components_are_skipped(self):
         comp = {"name": "tzdata", "version": "2026f", "nvd": "none"}
-        self.assertEqual(report.count_nvd([comp], [], FakeNvd({})), Counter())
+        self.assertEqual(list(report.nvd_findings([comp], FakeNvd({}))), [])
 
     def test_sbom_version_wins_and_unknown_names_fall_back_to_cpe(self):
         sources = [{"name": "glibc", "version": "2.45", "nvd": "cpe:gnu:glibc"}]
@@ -101,20 +89,25 @@ class CachedNvdTest(unittest.TestCase):
 
 
 class RenderTest(unittest.TestCase):
-    def test_trivy_row(self):
+    def test_alpine_row(self):
         self.assertEqual(
-            report.render_row(row(MEDIUM=3, fixable=3)),
+            report.render_row(row(MEDIUM=3, fixable=3, accepted=3, dismissed=2)),
             f"| `base-alpine:1` | [`abababababab`]({report.REPO}/pkgs/container/base-alpine) | 2026-12-10 "
-            "| 0 | 0 | 3 | 0 | 3 | Trivy |",
+            "| 0 | 0 | 3 | 0 | 3 | 3 | 2 | — | Trivy, Grype | complete |",
         )
 
-    def test_nvd_row(self):
-        line = report.render_row(row(source="nvd", HIGH=1, triaged=4, UNKNOWN=2))
-        self.assertTrue(line.endswith("| 0 | 1 | 0 | 0 | — | NVD, 4 triaged, 2 unknown severity |"), line)
+    def test_glibc_row_with_runtime_and_gaps(self):
+        line = report.render_row(row(nvd=True, runtime="python", HIGH=1, UNKNOWN=2, problems=["python 3.14.10: newer"]))
+        self.assertTrue(line.endswith(
+            "| 0 | 1 | 0 | 0 | 0 | 0 | 0 | python 1 ✓ | Trivy, Grype, NVD, python.org, 2 unknown severity "
+            "| python 3.14.10: newer |"), line)
+
+    def test_untriaged_image_shows_no_accepted_column(self):
+        self.assertIn("| 0 | — | — | — |", report.render_row(row(triage=None)))
 
     def test_header_matches_row_width(self):
         table = report.render_table([row()]).splitlines()
-        self.assertEqual({line.count("|") for line in table}, {10})
+        self.assertEqual({line.count("|") for line in table}, {14})
 
 
 class SpliceTest(unittest.TestCase):
@@ -159,12 +152,15 @@ class RunTest(unittest.TestCase):
 
 class TargetsTest(unittest.TestCase):
     def test_tags_come_from_the_repo(self):
-        got = {(t["image"], t["source"]) for t in report.targets(ROOT)}
-        self.assertIn(("base-glibc", "nvd"), got)
-        self.assertIn(("desktop-hardened", "trivy"), got)
-        tags = {t["image"]: t["tag"] for t in report.targets(ROOT)}
-        self.assertRegex(tags["desktop-hardened"], r"^\d+\.\d+-\d+$")
-        self.assertRegex(tags["base-glibc-python"], r"^\d+\.\d+$")
+        ts = {t["image"]: t for t in report.targets(ROOT)}
+        self.assertTrue(ts["base-glibc"]["nvd"])
+        self.assertEqual(ts["base-node"]["runtime"], "node")
+        self.assertEqual(ts["base-glibc-python"]["runtime"], "python")
+        self.assertRegex(ts["desktop-hardened"]["tag"], r"^\d+\.\d+-\d+$")
+        self.assertRegex(ts["base-glibc-python"]["tag"], r"^\d+\.\d+$")
+        for t in ts.values():
+            if t["triage"]:
+                self.assertTrue(os.path.exists(os.path.join(ROOT, t["triage"])), t)
 
 
 if __name__ == "__main__":
