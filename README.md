@@ -1,6 +1,6 @@
 # base-images
 
-Minimal, hardened base images published to `ghcr.io/dorskfr`. An image is published only when every required check passes and no known vulnerability remains that is not recorded, with a reason, in a triage file. They are rebuilt daily, signed, and the table below rescans what each tag points to. A zero there means no scanner or advisory source found anything; it is not a proof of absence.
+Minimal, hardened base images published to `ghcr.io/dorskfr`. The goal is not zero CVEs, which a real image cannot promise, but no known Critical or High vulnerability and a recorded reason for every other one. An image is published only when every required check passes, no Critical or High is known, and each remaining Medium, Low or Unknown finding has an entry with a reason and a reference in a triage file. They are rebuilt daily, signed, and the table below rescans what each tag points to. A zero there means no scanner or advisory source found anything; it is not a proof of absence.
 
 | Image | Tags | Upstream |
 |---|---|---|
@@ -29,8 +29,8 @@ Each candidate passes every gate below before it is pushed. The same checks resc
 | Non-root | the default user is not root | workflow step |
 | Contents | every ELF file is owned by an OS package or matches `inventory/<image>.txt`, and every library it needs resolves inside the image | `scripts/inventory.py` |
 | Runtime | the Node.js or CPython the image actually runs (`node --version`, `python3`) has no newer security release in its line (nodejs.org) or no newer patch release (python.org), and the line is not end-of-life | `scripts/runtime_gate.py` |
-| Vulnerabilities | Trivy and Grype (on a Syft SBOM) find nothing open; each found an OS package inventory; their databases are under 48 h old | `scripts/scan_gate.py` |
-| Sources | every input in `glibc/sources.tsv` is the latest upstream release of its track, and NVD has nothing open for it | `scripts/upstream.py`, `scripts/cve_gate.py` |
+| Vulnerabilities | Trivy and Grype (on a Syft SBOM) find no Critical or High and nothing else outside triage; each found an OS package inventory; their databases are under 48 h old | `scripts/scan_gate.py` |
+| Sources | every input in `glibc/sources.tsv` is the latest upstream release of its track, and NVD has no Critical or High and nothing else outside triage for it | `scripts/upstream.py`, `scripts/cve_gate.py` |
 
 A finding is closed only by an entry in `alpine/triage.json`, `glibc/triage.json` or `desktop/triage.json`, each with a reason and a reference:
 
@@ -38,7 +38,7 @@ A finding is closed only by an entry in `alpine/triage.json`, `glibc/triage.json
 |---|---|---|
 | `fixed` | scanner false positive: the shipped version carries the fix (`fixed_in`, one version per release line) | until the version drops below it |
 | `not_affected`, `disputed` | the vulnerable code is not shipped or not reachable | the assessed `versions`, until `expires` |
-| `accepted` | really vulnerable, no fix exists for the shipped line | the assessed `versions`, until `expires`; counted in the table |
+| `accepted` | really vulnerable, no fix exists for the shipped line; never for a Critical or High, which blocks until fixed or removed | the assessed `versions`, until `expires`; counted in the table |
 
 Publishing pushes the candidate, checks that the pushed config digest is the one that was scanned, signs it with cosign (keyless, GitHub OIDC), and attaches the CycloneDX SBOM and SLSA build provenance. The scan results of every run are kept as workflow artifacts for 90 days. To verify an image:
 
