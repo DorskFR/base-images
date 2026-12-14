@@ -67,8 +67,8 @@ Severity columns count every known vulnerability, including accepted ones. Accep
 | `base-python:3.14` | [`745b818b55d3`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-14 | 0 | 0 | 4 | 2 | 3 | 6 | 6 | python 3.14.11 ✓ | Trivy, Grype, python.org | complete |
 | `base-python:3.15` | [`6d4db89f78ae`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-14 | 0 | 0 | 3 | 2 | 2 | 5 | 6 | python 3.15.3 ✓ | Trivy, Grype, python.org | complete |
 | `base-static:debian13` | [`1306fdf38923`](https://github.com/DorskFR/base-images/pkgs/container/base-static) | — | 0 | 0 | 0 | 0 | 0 | — | — | — | Trivy, Grype | complete |
-| `base-glibc:2.44` | [`a37fb741af1f`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc) | 2026-12-02 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | — | Trivy, Grype, NVD | complete |
-| `base-glibc-python:3.14` | [`4762df89d5c3`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc-python) | 2026-12-13 | 0 | 0 | 1 | 2 | 3 | 3 | 10 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
+| `base-glibc:2.44` | [`de3cfdf96cdb`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc) | 2026-12-14 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | — | Trivy, Grype, NVD | complete |
+| `base-glibc-python:3.14` | [`e8b67e474ce8`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc-python) | 2026-12-14 | 0 | 0 | 1 | 2 | 3 | 3 | 9 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
 | `base-python-media:3.14` | [`4336c3479764`](https://github.com/DorskFR/base-images/pkgs/container/base-python-media) | 2026-12-14 | 0 | 0 | 1 | 3 | 3 | 4 | 11 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
 | `desktop-hardened:26.04-20261210143958` | [`9f1751d0f96c`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2026-12-13 | 0 | 2 | 4249 | 108 | 7 | — | — | — | Trivy, Grype | complete |
 <!-- cve-report:end -->
