@@ -10,5 +10,57 @@
     "reason": "Fix 2.5.33-1ubuntu1.3 is listed by the Ubuntu tracker but not yet in resolute-updates or resolute-security, so apt upgrade cannot install it. wine-staging depends on libgphoto2, so it cannot be purged.",
     "ref": "https://ubuntu.com/security/CVE-2026-138158",
     "expires": "2027-01-14"
+  },
+  {
+    "cve": "CVE-2026-24049",
+    "packages": [
+      "wheel"
+    ],
+    "status": "not_affected",
+    "versions": [
+      "0.45.1"
+    ],
+    "expires": "2027-03-14",
+    "reason": "Copy vendored in Ubuntu's python3-setuptools (setuptools/_vendor). Only `wheel unpack` on a hostile wheel is affected; nothing on the desktop unpacks wheels. setuptools cannot be purged: apport and software-properties pull it in, and removing them takes xorg and plasma-session-x11.",
+    "ref": "https://github.com/advisories/GHSA-8rrh-rw8j-w5fx"
+  },
+  {
+    "cve": "CVE-2026-23949",
+    "packages": [
+      "jaraco-context"
+    ],
+    "status": "not_affected",
+    "versions": [
+      "5.3.0"
+    ],
+    "expires": "2027-03-14",
+    "reason": "Copy vendored in Ubuntu's python3-setuptools. Only jaraco.context.tarball() extracting a hostile archive is affected; pkg_resources imports the module for ExceptionTrap only. setuptools cannot be purged (see CVE-2026-24049).",
+    "ref": "https://github.com/advisories/GHSA-58pv-8j8x-9vj2"
+  },
+  {
+    "cve": "CVE-2026-56391",
+    "packages": [
+      "coreutils"
+    ],
+    "status": "not_affected",
+    "versions": [
+      "9.5-1ubuntu2+0.0.0~ubuntu25"
+    ],
+    "expires": "2027-06-14",
+    "reason": "coreutils is a meta package on Ubuntu 26.04 (7 files, no binaries); the utilities come from rust-coreutils, so GNU coreutils code is not shipped.",
+    "ref": "https://ubuntu.com/security/CVE-2026-56391"
+  },
+  {
+    "cve": "CVE-2025-5278",
+    "packages": [
+      "coreutils"
+    ],
+    "status": "not_affected",
+    "versions": [
+      "9.5-1ubuntu2+0.0.0~ubuntu25"
+    ],
+    "expires": "2027-06-14",
+    "reason": "coreutils is a meta package on Ubuntu 26.04 (7 files, no binaries); the utilities come from rust-coreutils, so GNU coreutils code is not shipped.",
+    "ref": "https://ubuntu.com/security/CVE-2025-5278"
   }
 ]

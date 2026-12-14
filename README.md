@@ -105,12 +105,12 @@ CUDA comes from the `nvidia-*` wheels and the driver from the node's container r
 
 `ghcr.io/dorskfr/desktop-hardened:<upstream-tag>` is `ghcr.io/selkies-project/selkies-egl-desktop` (Ubuntu 26.04, pinned by digest) with `apt upgrade` applied and the compilers, binutils, libc and kernel headers, git, printing, LibreOffice, Okular, Firefox, Lutris and WebKitGTK purged, and the unused Pebble service manager removed. It is the shared base for the GPU desktops that stream a game through selkies.
 
-It does not meet the zero-total gate. A full KDE Plasma, Wine and GStreamer desktop carries hundreds of Ubuntu CVEs that have no fix yet, and no smaller base can run it. Its own workflow (`.github/workflows/desktop.yml`) gates instead, through `scripts/desktop_gate.py`, on:
+Unlike the other images, it cannot record a reason for every finding. A full KDE Plasma, Wine and GStreamer desktop carries hundreds of Ubuntu CVEs that have no fix yet, and no smaller base can run it. Its own workflow (`.github/workflows/desktop.yml`) gates instead, through `scripts/desktop_gate.py` on the union of Trivy and Grype findings, on:
 
 | Finding | Gate |
 |---|---|
-| Critical or High, fixed or not | blocks publishing: upgrade or purge the package |
-| Medium, Low or Unknown with a fix | blocks unless [`desktop/triage.json`](desktop/triage.json) records why it cannot be cleared, with a reference |
+| Critical or High, fixed or not | blocks publishing: upgrade or purge the package, unless `desktop/triage.json` records it `not_affected` for the installed version (code not shipped or not reachable), with a reference and an expiry |
+| Medium, Low or Unknown with a fix | blocks unless [`desktop/triage.json`](desktop/triage.json) records why it cannot be cleared, with a reference and an expiry |
 | Medium or Low without a fix | passes; counted by Ubuntu status in the job summary |
 
 and on `linux-libc-dev`, `gcc`, `binutils` and `libc6-dev` being absent, with no `gcc`, `cc`, `ld` or `as` on the PATH. A triage entry that no longer matches is reported as a note so it can be removed.
