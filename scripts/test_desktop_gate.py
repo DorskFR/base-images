@@ -18,6 +18,47 @@ def report(*vulns):
 ENTRY = {"cve": "CVE-M", "packages": ["libm"], "reason": "not in archive", "ref": "https://x", "expires": "2999-01-01"}
 
 
+def gmatch(vid, pkg, severity, state="not-fixed", fixes=(), version="1", related=()):
+    return {"vulnerability": {"id": vid, "severity": severity, "fix": {"state": state, "versions": list(fixes)}},
+            "relatedVulnerabilities": [{"id": r} for r in related], "artifact": {"name": pkg, "version": version}}
+
+
+NA = {"cve": "CVE-W", "packages": ["wheel"], "status": "not_affected", "versions": ["0.45.1"], "reason": "vendored",
+      "ref": "https://x", "expires": "2999-01-01"}
+
+
+class GrypeTest(unittest.TestCase):
+    def test_grype_only_high_blocks(self):
+        g = {"matches": [gmatch("GHSA-x", "wheel", "High", "fixed", ["0.46.2"], "0.45.1", ["CVE-W"])]}
+        failures, *_ = desktop_gate.gate(report(), [], g)
+        self.assertEqual([(f["cve"], f["severity"]) for f, _ in failures], [("CVE-W", "HIGH")])
+
+    def test_not_affected_clears_high_only_for_the_assessed_version(self):
+        g = {"matches": [gmatch("CVE-W", "wheel", "High", version="0.45.1")]}
+        failures, accepted, *_ = desktop_gate.gate(report(), [NA], g)
+        self.assertEqual((failures, len(accepted)), ([], 1))
+        g = {"matches": [gmatch("CVE-W", "wheel", "High", version="0.46.0")]}
+        self.assertEqual(len(desktop_gate.gate(report(), [NA], g)[0]), 1)
+        self.assertEqual(len(desktop_gate.gate(report(), [{**NA, "expires": "2000-01-01"}], g)[0]), 1)
+
+    def test_pending_fix_entry_never_clears_high(self):
+        entry = {**ENTRY, "cve": "CVE-W", "packages": ["wheel"]}
+        g = {"matches": [gmatch("CVE-W", "wheel", "High")]}
+        self.assertEqual(len(desktop_gate.gate(report(), [entry], g)[0]), 1)
+
+    def test_union_keeps_worst_severity_and_a_fix_from_either_scanner(self):
+        g = {"matches": [gmatch("CVE-M", "libm", "High", "fixed", ["2"])]}
+        failures, *_ = desktop_gate.gate(report(vuln("CVE-M", "libm", "MEDIUM")), [], g)
+        self.assertEqual(failures[0][0]["severity"], "HIGH")
+        g = {"matches": [gmatch("CVE-L", "libl", "Low", "fixed", ["2"])]}
+        failures, *_ = desktop_gate.gate(report(vuln("CVE-L", "libl", "LOW")), [], g)
+        self.assertIn("fix 2 available", failures[0][1])
+
+    def test_negligible_counts_as_low(self):
+        _, _, unfixed, _ = desktop_gate.gate(report(), [], {"matches": [gmatch("CVE-N", "x", "Negligible")]})
+        self.assertEqual(list(unfixed), [("LOW", "not-fixed")])
+
+
 class GateTest(unittest.TestCase):
     def test_unfixed_high_blocks(self):
         failures, *_ = desktop_gate.gate(report(vuln("CVE-H", "web", "HIGH")), [])
@@ -77,6 +118,8 @@ class GateTest(unittest.TestCase):
         with open(os.path.join(os.path.dirname(__file__), "..", "desktop", "triage.json")) as f:
             for t in json.load(f):
                 self.assertTrue(t["cve"] and t["packages"] and t["reason"] and t["ref"] and t["expires"], t)
+                if t.get("status") == "not_affected":
+                    self.assertTrue(t["versions"], t)
 
 
 if __name__ == "__main__":

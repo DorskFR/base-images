@@ -41,8 +41,11 @@ jobs:
       - name: Gate on severity
         run: |
           mkdir -p out
+          syft -q docker:candidate:desktop -o cyclonedx-json=out/sbom.cdx.json -o syft-json=out/syft.json
           trivy image --timeout 30m --scanners vuln --format json -o out/trivy.json candidate:desktop
-          python3 scripts/desktop_gate.py out/trivy.json desktop/triage.json
+          grype db update
+          grype -q sbom:out/syft.json -o json > out/grype.json
+          python3 scripts/desktop_gate.py out/trivy.json desktop/triage.json --grype out/grype.json
 
       - name: Gate on no toolchain
         run: |
@@ -53,9 +56,6 @@ jobs:
             for b in gcc cc ld as; do
               if command -v "$b"; then echo "$b is on PATH" >&2; exit 1; fi
             done'
-
-      - name: SBOM
-        run: syft -q docker:candidate:desktop -o cyclonedx-json=out/sbom.cdx.json
 
       - name: Gate on non-root user
         run: |

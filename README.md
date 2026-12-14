@@ -1,6 +1,6 @@
 # base-images
 
-Minimal, hardened base images published to `ghcr.io/dorskfr`. An image is published only when every required check passes and no known vulnerability remains that is not recorded, with a reason, in a triage file. They are rebuilt daily, signed, and the table below rescans what each tag points to. A zero there means no scanner or advisory source found anything; it is not a proof of absence.
+Minimal, hardened base images published to `ghcr.io/dorskfr`. The goal is not zero CVEs, which a real image cannot promise, but no known Critical or High vulnerability and a recorded reason for every other one. An image is published only when every required check passes, no Critical or High is known, and each remaining Medium, Low or Unknown finding has an entry with a reason and a reference in a triage file. They are rebuilt daily, signed, and the table below rescans what each tag points to. A zero there means no scanner or advisory source found anything; it is not a proof of absence.
 
 | Image | Tags | Upstream |
 |---|---|---|
@@ -29,8 +29,8 @@ Each candidate passes every gate below before it is pushed. The same checks resc
 | Non-root | the default user is not root | workflow step |
 | Contents | every ELF file is owned by an OS package or matches `inventory/<image>.txt`, and every library it needs resolves inside the image | `scripts/inventory.py` |
 | Runtime | the Node.js or CPython the image actually runs (`node --version`, `python3`) has no newer security release in its line (nodejs.org) or no newer patch release (python.org), and the line is not end-of-life | `scripts/runtime_gate.py` |
-| Vulnerabilities | Trivy and Grype (on a Syft SBOM) find nothing open; each found an OS package inventory; their databases are under 48 h old | `scripts/scan_gate.py` |
-| Sources | every input in `glibc/sources.tsv` is the latest upstream release of its track, and NVD has nothing open for it | `scripts/upstream.py`, `scripts/cve_gate.py` |
+| Vulnerabilities | Trivy and Grype (on a Syft SBOM) find no Critical or High and nothing else outside triage; each found an OS package inventory; their databases are under 48 h old | `scripts/scan_gate.py` |
+| Sources | every input in `glibc/sources.tsv` is the latest upstream release of its track, and NVD has no Critical or High and nothing else outside triage for it | `scripts/upstream.py`, `scripts/cve_gate.py` |
 
 A finding is closed only by an entry in `alpine/triage.json`, `glibc/triage.json` or `desktop/triage.json`, each with a reason and a reference:
 
@@ -38,7 +38,7 @@ A finding is closed only by an entry in `alpine/triage.json`, `glibc/triage.json
 |---|---|---|
 | `fixed` | scanner false positive: the shipped version carries the fix (`fixed_in`, one version per release line) | until the version drops below it |
 | `not_affected`, `disputed` | the vulnerable code is not shipped or not reachable | the assessed `versions`, until `expires` |
-| `accepted` | really vulnerable, no fix exists for the shipped line | the assessed `versions`, until `expires`; counted in the table |
+| `accepted` | really vulnerable, no fix exists for the shipped line; never for a Critical or High, which blocks until fixed or removed | the assessed `versions`, until `expires`; counted in the table |
 
 Publishing pushes the candidate, checks that the pushed config digest is the one that was scanned, signs it with cosign (keyless, GitHub OIDC), and attaches the CycloneDX SBOM and SLSA build provenance. The scan results of every run are kept as workflow artifacts for 90 days. To verify an image:
 
@@ -105,12 +105,12 @@ CUDA comes from the `nvidia-*` wheels and the driver from the node's container r
 
 `ghcr.io/dorskfr/desktop-hardened:<upstream-tag>` is `ghcr.io/selkies-project/selkies-egl-desktop` (Ubuntu 26.04, pinned by digest) with `apt upgrade` applied and the compilers, binutils, libc and kernel headers, git, printing, LibreOffice, Okular, Firefox, Lutris and WebKitGTK purged, and the unused Pebble service manager removed. It is the shared base for the GPU desktops that stream a game through selkies.
 
-It does not meet the zero-total gate. A full KDE Plasma, Wine and GStreamer desktop carries hundreds of Ubuntu CVEs that have no fix yet, and no smaller base can run it. Its own workflow (`.github/workflows/desktop.yml`) gates instead, through `scripts/desktop_gate.py`, on:
+Unlike the other images, it cannot record a reason for every finding. A full KDE Plasma, Wine and GStreamer desktop carries hundreds of Ubuntu CVEs that have no fix yet, and no smaller base can run it. Its own workflow (`.github/workflows/desktop.yml`) gates instead, through `scripts/desktop_gate.py` on the union of Trivy and Grype findings, on:
 
 | Finding | Gate |
 |---|---|
-| Critical or High, fixed or not | blocks publishing: upgrade or purge the package |
-| Medium, Low or Unknown with a fix | blocks unless [`desktop/triage.json`](desktop/triage.json) records why it cannot be cleared, with a reference |
+| Critical or High, fixed or not | blocks publishing: upgrade or purge the package, unless `desktop/triage.json` records it `not_affected` for the installed version (code not shipped or not reachable), with a reference and an expiry |
+| Medium, Low or Unknown with a fix | blocks unless [`desktop/triage.json`](desktop/triage.json) records why it cannot be cleared, with a reference and an expiry |
 | Medium or Low without a fix | passes; counted by Ubuntu status in the job summary |
 
 and on `linux-libc-dev`, `gcc`, `binutils` and `libc6-dev` being absent, with no `gcc`, `cc`, `ld` or `as` on the PATH. A triage entry that no longer matches is reported as a note so it can be removed.
