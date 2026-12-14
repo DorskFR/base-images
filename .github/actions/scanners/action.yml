@@ -33,3 +33,4 @@ runs:
         chmod +x cosign
         rm trivy.tgz grype.tgz syft.tgz
         echo "$bin" >> "$GITHUB_PATH"
+        echo "SYFT_FILE_METADATA_SELECTION=none" >> "$GITHUB_ENV"
