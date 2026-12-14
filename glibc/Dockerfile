@@ -114,7 +114,7 @@ RUN set -eu; mkdir /build; cd /build; tar -xf /src/mpdecimal-*.tar.gz --strip-co
     ./configure --prefix=/usr/local --libdir=/usr/local/lib --disable-cxx; \
     make -j"$(nproc)"; make install; rm -rf /build
 RUN set -eu; mkdir /build; cd /build; tar -xf /src/Python-*.tar.xz --strip-components=1; \
-    ./configure --prefix=/usr/local --enable-shared --enable-optimizations --with-lto \
+    ./configure --prefix=/usr/local --enable-shared --with-lto \
       --with-system-expat --with-system-libmpdec --with-openssl=/usr/local --with-ensurepip=no \
       --without-static-libpython \
       CPPFLAGS=-I/usr/local/include LDFLAGS="-L/usr/local/lib -Wl,-rpath=/usr/local/lib"; \
