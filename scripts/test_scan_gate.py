@@ -61,6 +61,12 @@ class ScanGateTest(unittest.TestCase):
         c = scan_gate.counts(f)
         self.assertEqual((c["open"], c["accepted"], c["dismissed"], c["MEDIUM"]), (0, 1, 1, 1))
 
+    def test_accepted_high_stays_open(self):
+        triage = [{"cve": "CVE-1", "component": "busybox", "status": "accepted", "versions": ["1"],
+                   "expires": "2027-01-01", "reason": "r", "ref": "u"}]
+        f = run(trivy(tv("CVE-1", "busybox", severity="HIGH")), grype(), triage)
+        self.assertEqual((f[0]["verdict"], scan_gate.counts(f)["open"]), ("open", 1))
+
     def test_expired_acceptance_reopens(self):
         triage = [{"cve": "CVE-1", "component": "busybox", "status": "accepted", "versions": ["1"],
                    "expires": "2026-12-01", "reason": "r", "ref": "u"}]

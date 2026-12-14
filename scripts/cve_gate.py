@@ -10,7 +10,8 @@ A match passes only through a triage.json entry with a reason and a ref:
   fixed         the shipped version is at least fixed_in (a version, or one per release line)
   not_affected  assessed for the shipped version (versions) and not yet past expires
   disputed      same as not_affected
-  accepted      known vulnerable with no fix in the shipped line; versions and expires
+  accepted      known vulnerable with no fix in the shipped line; versions and expires.
+                Never for a Critical or High CVE: those block until fixed or removed.
 """
 
 import argparse
@@ -101,7 +102,7 @@ class Nvd:
                 return found
 
     def cves(self, params):
-        return [r["id"] for r in self.records(params)]
+        return [{"id": r["id"], "severity": cvss_severity(r)} for r in self.records(params)]
 
     def product_exists(self, vendor, product):
         d = self.get("cpes", {"cpeMatchString": f"cpe:2.3:a:{vendor}:{product}", "resultsPerPage": 1})
@@ -122,6 +123,22 @@ def query(nvd, comp):
     raise SystemExit(f"{comp['name']}: unknown nvd column {comp['nvd']!r}")
 
 
+BLOCKING = {"CRITICAL", "HIGH"}
+RANK = ["CRITICAL", "HIGH", "MEDIUM", "LOW"]
+
+
+def cvss_severity(record):
+    """Highest CVSS v4/v3 base severity any source gives the CVE, else UNKNOWN."""
+    metrics = record.get("metrics") or {}
+    found = [
+        m["cvssData"].get("baseSeverity")
+        for key in ("cvssMetricV40", "cvssMetricV31", "cvssMetricV30")
+        for m in metrics.get(key, [])
+    ]
+    found = [f for f in found if f in RANK]
+    return min(found, key=RANK.index) if found else "UNKNOWN"
+
+
 def lookup(nvd, comp):
     q = query(nvd, comp)
     return None if q is None else nvd.cves(q)
@@ -135,7 +152,7 @@ def entry_for(triage, cve, name):
     return None
 
 
-def judge(comp, cve, triage, today=None):
+def judge(comp, cve, triage, today=None, severity=None):
     entry = entry_for(triage, cve, comp["name"])
     if entry is None:
         return False, "untriaged"
@@ -146,6 +163,8 @@ def judge(comp, cve, triage, today=None):
         if is_fixed(comp["version"], entry["fixed_in"]):
             return True, f"fixed in {entry['fixed_in']}"
         return False, f"fixed in {entry['fixed_in']}, shipping {comp['version']}"
+    if status == "accepted" and severity in BLOCKING:
+        return False, f"{severity} cannot be accepted: fix or remove the component"
     if status in SCOPED:
         if comp["version"] not in entry.get("versions", []):
             return False, f"{status} assessed for {entry.get('versions')}, shipping {comp['version']}: re-assess"
@@ -165,10 +184,11 @@ def gate(components, triage, nvd):
             print(f"{comp['name']} {comp['version']}: not checked (data only)")
             continue
         print(f"{comp['name']} {comp['version']}: {len(cves)} NVD match(es)")
-        for cve in cves:
-            ok, why = judge(comp, cve, triage)
+        for c in cves:
+            cve = c["id"]
+            ok, why = judge(comp, cve, triage, severity=c["severity"])
             matched.add((comp["name"], cve))
-            print(f"  {'ok  ' if ok else 'FAIL'} {cve}: {why}")
+            print(f"  {'ok  ' if ok else 'FAIL'} {cve} {c['severity']}: {why}")
             failures += not ok
     names = {c["name"] for c in components}
     for t in triage:

@@ -17,7 +17,7 @@ class FakeNvd:
     def cves(self, params):
         self.calls.append(params)
         key = params.get("cpeName") or params.get("keywordSearch")
-        return self.cves_by.get(key, [])
+        return [c if isinstance(c, dict) else {"id": c, "severity": "MEDIUM"} for c in self.cves_by.get(key, [])]
 
     def product_exists(self, vendor, product):
         return self.products is None or (vendor, product) in self.products
@@ -77,6 +77,27 @@ class GateTest(unittest.TestCase):
         self.assertFalse(cve_gate.judge(comp, "CVE-1", [{k: v for k, v in ok.items() if k != "expires"}], today)[0])
         for status in ("not_affected", "disputed"):
             self.assertFalse(cve_gate.judge(comp, "CVE-1", [{**base, "status": status}], today)[0])
+
+    def test_accepted_critical_or_high_fails(self):
+        entry = {"cve": "CVE-1", "component": "glibc", "status": "accepted", "versions": ["2.44"],
+                 "expires": "2999-01-01", "reason": "r", "ref": "u"}
+        for sev, failures in (("CRITICAL", 1), ("HIGH", 1), ("MEDIUM", 0), ("UNKNOWN", 0)):
+            nvd = FakeNvd({GLIBC_CPE: [{"id": "CVE-1", "severity": sev}]})
+            self.assertEqual(cve_gate.gate([GLIBC], [entry], nvd), failures, sev)
+
+    def test_high_not_affected_passes(self):
+        entry = {"cve": "CVE-1", "component": "glibc", "status": "not_affected", "versions": ["2.44"],
+                 "expires": "2999-01-01", "reason": "r", "ref": "u"}
+        nvd = FakeNvd({GLIBC_CPE: [{"id": "CVE-1", "severity": "HIGH"}]})
+        self.assertEqual(cve_gate.gate([GLIBC], [entry], nvd), 0)
+
+    def test_severity_is_the_highest_cvss_v3_or_v4(self):
+        def m(sev):
+            return {"cvssData": {"baseSeverity": sev}}
+        rec = {"metrics": {"cvssMetricV31": [m("MEDIUM"), m("HIGH")], "cvssMetricV2": [{"baseSeverity": "CRITICAL"}]}}
+        self.assertEqual(cve_gate.cvss_severity(rec), "HIGH")
+        self.assertEqual(cve_gate.cvss_severity({"metrics": {"cvssMetricV40": [m("LOW")]}}), "LOW")
+        self.assertEqual(cve_gate.cvss_severity({}), "UNKNOWN")
 
     def test_entry_may_cover_several_packages(self):
         entry = {"cve": "CVE-1", "component": ["busybox", "ssl_client"], "status": "accepted", "versions": ["1"],

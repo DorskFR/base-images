@@ -74,7 +74,9 @@ def merge(*streams):
 
 def judge(findings, triage, today=None):
     for f in findings:
-        ok, f["why"] = cve_gate.judge({"name": f["pkg"], "version": f["version"]}, f["id"], triage, today)
+        ok, f["why"] = cve_gate.judge(
+            {"name": f["pkg"], "version": f["version"]}, f["id"], triage, today, f["severity"]
+        )
         if not ok:
             f["verdict"] = "open"
         else:
