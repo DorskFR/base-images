@@ -56,7 +56,7 @@ gh attestation verify oci://ghcr.io/dorskfr/base-alpine@sha256:... --owner Dorsk
 ## Current vulnerabilities
 
 <!-- cve-report:start -->
-Findings in the digest each tag points to now, rescanned daily by [`report.yml`](https://github.com/DorskFR/base-images/actions/workflows/report.yml). Last change: 2026-12-15.
+Findings in the digest each tag points to now, rescanned daily by [`report.yml`](https://github.com/DorskFR/base-images/actions/workflows/report.yml). Last change: 2026-12-16.
 
 Severity columns count every known vulnerability, including accepted ones. Accepted: no fix exists for the shipped release line, recorded with an expiry. Dismissed: scanner false positives (fixed by a backport, not applicable), not counted. Runtime: the Node.js or CPython version against its upstream release line. Coverage: whether every expected inventory was found.
 
@@ -70,7 +70,7 @@ Severity columns count every known vulnerability, including accepted ones. Accep
 | `base-glibc:2.44` | [`de3cfdf96cdb`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc) | 2026-12-14 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | — | Trivy, Grype, NVD | complete |
 | `base-glibc-python:3.14` | [`e8b67e474ce8`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc-python) | 2026-12-14 | 0 | 0 | 1 | 2 | 3 | 3 | 9 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
 | `base-python-media:3.14` | [`4336c3479764`](https://github.com/DorskFR/base-images/pkgs/container/base-python-media) | 2026-12-14 | 0 | 10 | 17 | 5 | 3 | 4 | 11 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
-| `desktop-hardened:26.04-20261210143958` | [`3288297373cc`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2026-12-14 | 0 | 2 | 4211 | 107 | 7 | — | — | — | Trivy, Grype | complete |
+| `desktop-hardened:26.04-20261210143958` | [`99623f6a0885`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2026-12-15 | 0 | 2 | 4208 | 107 | 4 | — | — | — | Trivy, Grype | complete |
 <!-- cve-report:end -->
 
 ## base-glibc and base-python-media: built from source
