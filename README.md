@@ -4,7 +4,7 @@ Minimal, hardened base images published to `ghcr.io/dorskfr`. The goal is not ze
 
 | Image | Tags | Upstream |
 |---|---|---|
-| `base-alpine` | `3.24` | `alpine:3.24` |
+| `base-alpine` | `3.24`, `3.25` | `alpine:<v>` |
 | `base-node` | `26` | `node:26-alpine3.24`, without npm, npx, corepack and yarn |
 | `base-python` | `3.14`, `3.15` | `python:<v>-alpine3.24`, without pip |
 | `base-static` | `debian13` | `gcr.io/distroless/static-debian13:nonroot` |
@@ -14,7 +14,7 @@ Every tag also has a dated `<tag>-YYYYMMDD` variant. Consumers pin by digest.
 All images except `base-static` carry `ca-certificates`, `tzdata` and a `nonroot` user (uid/gid 65532). Every image runs as 65532 by default. `base-node` and `base-python` are runtime images: install dependencies in a builder stage and copy them in. A stage that installs packages switches to root and back:
 
 ```dockerfile
-FROM ghcr.io/dorskfr/base-alpine:3.24@sha256:...
+FROM ghcr.io/dorskfr/base-alpine:3.25@sha256:...
 USER root
 RUN apk add --no-cache ...
 USER 65532:65532

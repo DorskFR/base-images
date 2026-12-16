@@ -30,6 +30,7 @@ START = "<!-- cve-report:start -->"
 END = "<!-- cve-report:end -->"
 ALPINE = [
     ("base-alpine", "3.24", None),
+    ("base-alpine", "3.25", None),
     ("base-node", "26", "node"),
     ("base-python", "3.14", "python"),
     ("base-python", "3.15", "python"),
