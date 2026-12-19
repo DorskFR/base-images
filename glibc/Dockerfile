@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Build context: repository root.
 
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS builder
+FROM debian:trixie-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747 AS builder
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       bison bzip2 ca-certificates curl file g++ gawk gcc libc-dev libgmp-dev libmpc-dev libmpfr-dev \
