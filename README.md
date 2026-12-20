@@ -56,14 +56,14 @@ gh attestation verify oci://ghcr.io/dorskfr/base-alpine@sha256:... --owner Dorsk
 ## Current vulnerabilities
 
 <!-- cve-report:start -->
-Findings in the digest each tag points to now, rescanned daily by [`report.yml`](https://github.com/DorskFR/base-images/actions/workflows/report.yml). Last change: 2026-12-19.
+Findings in the digest each tag points to now, rescanned daily by [`report.yml`](https://github.com/DorskFR/base-images/actions/workflows/report.yml). Last change: 2026-12-20.
 
 Severity columns count every known vulnerability, including accepted ones. Accepted: no fix exists for the shipped release line, recorded with an expiry. Dismissed: scanner false positives (fixed by a backport, not applicable), not counted. Runtime: the Node.js or CPython version against its upstream release line. Coverage: whether every expected inventory was found.
 
 | Image | Digest | Built | Critical | High | Medium | Low | Fixable | Accepted | Dismissed | Runtime | Sources | Coverage |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|---|
-| `base-alpine:3.24` | [`2719028217f1`](https://github.com/DorskFR/base-images/pkgs/container/base-alpine) | 2026-12-19 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | Trivy, Grype | complete |
-| `base-node:26` | [`5fc18b958bd0`](https://github.com/DorskFR/base-images/pkgs/container/base-node) | 2026-12-19 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | node 26.15.0 ✓ | Trivy, Grype, nodejs.org | complete |
+| `base-alpine:3.24` | [`5670178b2c2d`](https://github.com/DorskFR/base-images/pkgs/container/base-alpine) | 2026-12-20 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | Trivy, Grype | complete |
+| `base-node:26` | [`9bc71716f5e9`](https://github.com/DorskFR/base-images/pkgs/container/base-node) | 2026-12-20 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | node 26.15.0 ✓ | Trivy, Grype, nodejs.org | complete |
 | `base-python:3.14` | [`2d304f52b583`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-18 | 0 | 0 | 2 | 2 | 4 | 3 | 5 | python 3.14.11 ✓ | Trivy, Grype, python.org | complete |
 | `base-python:3.15` | [`6089a2ebe599`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-18 | 0 | 0 | 1 | 2 | 3 | 2 | 5 | python 3.15.3 ✓ | Trivy, Grype, python.org | complete |
 | `base-static:debian13` | [`1306fdf38923`](https://github.com/DorskFR/base-images/pkgs/container/base-static) | — | 0 | 0 | 0 | 0 | 0 | — | — | — | Trivy, Grype | complete |
