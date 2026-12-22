@@ -2,7 +2,9 @@ import datetime
 import json
 import os
 import sys
+import tempfile
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(__file__))
 import cve_gate  # noqa: E402
@@ -78,6 +80,23 @@ class GateTest(unittest.TestCase):
         for status in ("not_affected", "disputed"):
             self.assertFalse(cve_gate.judge(comp, "CVE-1", [{**base, "status": status}], today)[0])
 
+    def test_patched_needs_the_patch_file_and_the_assessed_version(self):
+        entry = {"cve": "CVE-1", "component": "ffmpeg", "status": "patched", "versions": ["9.1"], "reason": "r", "ref": "u"}
+        with tempfile.TemporaryDirectory() as root, unittest.mock.patch.object(cve_gate, "PATCHES", root):
+            comp = {"name": "ffmpeg", "version": "9.1"}
+            self.assertFalse(cve_gate.judge(comp, "CVE-1", [entry], severity="HIGH")[0])
+            os.mkdir(os.path.join(root, "ffmpeg"))
+            open(os.path.join(root, "ffmpeg", "CVE-1.patch"), "w").close()
+            self.assertTrue(cve_gate.judge(comp, "CVE-1", [entry], severity="HIGH")[0])
+            self.assertFalse(cve_gate.judge({**comp, "version": "9.2"}, "CVE-1", [entry], severity="HIGH")[0])
+
+    def test_every_carried_patch_has_a_triage_entry_and_the_reverse(self):
+        with open(os.path.join(os.path.dirname(cve_gate.PATCHES), "triage.json")) as f:
+            triaged = {(t["component"], t["cve"]) for t in json.load(f) if t["status"] == "patched"}
+        carried = {(d, f.removesuffix(".patch")) for d in os.listdir(cve_gate.PATCHES)
+                   for f in os.listdir(os.path.join(cve_gate.PATCHES, d))}
+        self.assertEqual(triaged, carried)
+
     def test_accepted_critical_or_high_fails(self):
         entry = {"cve": "CVE-1", "component": "glibc", "status": "accepted", "versions": ["2.44"],
                  "expires": "2999-01-01", "reason": "r", "ref": "u"}
@@ -113,6 +132,8 @@ class GateTest(unittest.TestCase):
                     self.assertTrue(t["reason"] and t["ref"], t)
                     if t["status"] == "fixed":
                         self.assertTrue(t["fixed_in"], t)
+                    elif t["status"] == "patched":
+                        self.assertTrue(t["versions"], t)
                     else:
                         self.assertIn(t["status"], cve_gate.SCOPED, t)
                         self.assertTrue(t["versions"], t)

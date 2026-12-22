@@ -37,6 +37,7 @@ A finding is closed only by an entry in `alpine/triage.json`, `glibc/triage.json
 | Status | Meaning | Scope |
 |---|---|---|
 | `fixed` | scanner false positive: the shipped version carries the fix (`fixed_in`, one version per release line) | until the version drops below it |
+| `patched` | the upstream fix is not released yet and `glibc/patches/<component>/<cve>.patch` is applied to the source at build time | the assessed `versions`: the next release drops the patch |
 | `not_affected`, `disputed` | the vulnerable code is not shipped or not reachable | the assessed `versions`, until `expires` |
 | `accepted` | really vulnerable, no fix exists for the shipped line; never for a Critical or High, which blocks until fixed or removed | the assessed `versions`, until `expires`; counted in the table |
 
