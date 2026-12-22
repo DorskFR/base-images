@@ -60,7 +60,9 @@ jobs:
           echo "status=$status" >> "$GITHUB_OUTPUT"
           git diff --stat
 
-      - name: Commit, open PR and dispatch checks
+      # Actions may not open pull requests here, because the same switch would let workflows approve them.
+      # scripts/open-bump-prs.sh opens the PR from a machine, with this commit's message as its body.
+      - name: Commit and update the open PR
         env:
           TITLE: ${{ matrix.title }}
           LABEL: ${{ matrix.label }}
@@ -79,6 +81,7 @@ jobs:
             gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$head" >/dev/null
           fi
 
+          { echo "$INTRO"; echo; cat "$RUNNER_TEMP/summary.md"; } > "$RUNNER_TEMP/body.md"
           additions=$(git diff --name-only | while read -r f; do
             jq -n --arg path "$f" --arg contents "$(base64 -w0 "$f")" '{path: $path, contents: $contents}'
           done | jq -s .)
@@ -87,26 +90,22 @@ jobs:
             --arg branch "$BRANCH" \
             --arg head "$head" \
             --arg headline "$TITLE" \
+            --rawfile body "$RUNNER_TEMP/body.md" \
             --argjson additions "$additions" \
             '{
               query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
               variables: {input: {
                 branch: {repositoryNameWithOwner: $repo, branchName: $branch},
                 expectedHeadOid: $head,
-                message: {headline: $headline},
+                message: {headline: $headline, body: $body},
                 fileChanges: {additions: $additions}
               }}
             }' | gh api graphql --input - -q .data.createCommitOnBranch.commit.oid
 
-          { echo "$INTRO"; echo; cat "$RUNNER_TEMP/summary.md"; } > "$RUNNER_TEMP/body.md"
           gh label create "$LABEL" --color ededed --force >/dev/null
           pr=$(gh pr list --head "$BRANCH" --base main --state open --json number -q '.[0].number')
-          if [ -n "$pr" ]; then
-            gh pr edit "$pr" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md" --add-label "$LABEL"
-          else
-            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md" --label "$LABEL"
-          fi
-
+          if [ -z "$pr" ]; then echo "$BRANCH waits for its pull request"; exit 0; fi
+          gh pr edit "$pr" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md" --add-label "$LABEL"
           for wf in build.yml glibc.yml desktop.yml; do
             gh workflow run "$wf" --ref "$BRANCH"
           done

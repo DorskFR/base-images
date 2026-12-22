@@ -113,7 +113,9 @@ RUN set -eu; mkdir /build; cd /build; tar -xf /src/expat-*.tar.xz --strip-compon
 RUN set -eu; mkdir /build; cd /build; tar -xf /src/mpdecimal-*.tar.gz --strip-components=1; \
     ./configure --prefix=/usr/local --libdir=/usr/local/lib --disable-cxx; \
     make -j"$(nproc)"; make install; rm -rf /build
+COPY glibc/patches/python/ /patches/
 RUN set -eu; mkdir /build; cd /build; tar -xf /src/Python-*.tar.xz --strip-components=1; \
+    for p in /patches/*.patch; do patch -p1 -F0 -i "$p"; done; rm -rf /patches; \
     ./configure --prefix=/usr/local --enable-shared --with-lto \
       --with-system-expat --with-system-libmpdec --with-openssl=/usr/local --with-ensurepip=no \
       --without-static-libpython \
@@ -139,9 +141,11 @@ RUN set -eu; mkdir /build; cd /build; tar -xzf /src/opus-*.tar.gz --strip-compon
 
 FROM opus AS ffmpeg
 COPY --from=fetch /src/nv-codec-headers-*.tar.gz /src/ffmpeg-*.tar.xz /src/
+COPY glibc/patches/ffmpeg/ /patches/
 RUN set -eu; mkdir /nv; cd /nv; tar -xzf /src/nv-codec-headers-*.tar.gz --strip-components=1; \
     make PREFIX=/usr/local install; rm -rf /nv
 RUN set -eu; mkdir /build; cd /build; tar -xf /src/ffmpeg-*.tar.xz --strip-components=1; \
+    for p in /patches/*.patch; do patch -p1 -F0 -i "$p"; done; rm -rf /patches; \
     ./configure --prefix=/usr/local --libdir=/usr/local/lib --enable-shared --disable-static \
       --disable-debug --disable-doc --disable-ffplay --disable-autodetect --enable-zlib \
       --enable-libopus --enable-ffnvcodec --enable-nvenc --enable-nvdec --enable-cuvid \

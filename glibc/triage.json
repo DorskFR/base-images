@@ -163,5 +163,316 @@
     "expires": "2027-03-14",
     "reason": "Low: avcodec_flush_buffers() keeps the frame pool, so an application that reuses one decoder context across users can leak a previous picture. The fix is an open upstream pull request; no release carries it.",
     "ref": "https://code.ffmpeg.org/FFmpeg/FFmpeg/pulls/26211"
+  },
+  {
+    "cve": "CVE-2026-151018",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/af_tremolo: limit the table size to INT_MAX.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/210ba2af5399d855005403c9c39b7e5dff398e1b",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151019",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/f_drawgraph: wrap or scroll the column before the first value drawn in a frame, not only before that of the first key.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/05ce3a9da55f606f00abe9efe8a589513870e4c6",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151020",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/vf_v360: keep the second view of stereo input inside the chroma planes.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/4ed89a0341adf4905114ac1505766377fe599a7f",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151021",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/vf_v360: keep the second view of stereo output inside the chroma planes.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/a577ebf55e5dd468c235695922cfee8cfc52e495",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151022",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/af_ladspa: count only the instantiated handles.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/bcfc4cc54158c25c939cb7f1805642fe99458ab4",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151023",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/af_flanger: fix overflow of the channel phase.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/715069d6abe33632ee4aa4cf210431dfd9ef89d8",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151024",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/af_vibrato: limit the wave table size to INT_MAX.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/881632cc3fbd423662b61a84191d91b147219bf7",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151025",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/vf_stereo3d: use the linesize of the previous frame for the views taken from it.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/de6211144603d4c08c01e0e7d792be6dfa62e93f",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151026",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/af_mcompand: reject delays that are NaN or above INT_MAX samples.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/d7fb8b4fdc7848240be3f1c0e0f32a93422bc430",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151027",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/vf_drawvg: reset the color of numeric arguments.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/45d62dcfadfb1b2f80a15215530f3359d36bc64b",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151028",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/vf_vaguedenoiser: do not let the number of steps become negative.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/704f413cbb60f97b53ec8948cb2c6f59e245ee25",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151029",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/avf_showfreqs: position separate channels by their index among the drawn channels.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/755c82c504e32687968fb4105ee421e6e40adc87",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151030",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/af_headphone: require stereo on every HRIR input.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/9acd76886c31b7f6c080aec534466ca089c64191",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151031",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/textutils: check that the pts can be converted to a broken-down time.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/011baa89389d773827390f5daaa8abd046fae8db",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151032",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/af_aecho: limit the delays to INT_MAX samples.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/247b6b1188bfc0054c16676a1424e9f3b21339d2",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151033",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/vf_hflip: flip bayer frames of odd width by column.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/24f8e5dc69c12bb0eb8bcf471ff00fbb0c9ac49d",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151034",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/avf_showvolume: do not draw vertical text below the frame.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/57a107985b6d76092a9aee5ec6585e22844ff7d6",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151035",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/vf_removelogo: do not free an uninitialized pointer when the mask conversion fails.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/b417e46f5fe2a93c61ab7dcd52e08af8353b558a",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151036",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/vf_waveform: skip row mode graticule labels that do not fit in the output height.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/5f98a8ba3cb427bfa8bc721dc15659cdb0ab4305",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151037",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/vf_smartblur: fail when a scaler context cannot be created.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/96d5c3c2758623e1d73bb0231f93109797c5d9ca",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151038",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/vf_removegrain: call the SIMD functions only with at least one block of 16 columns.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/b7703db483449202fe7cfa2327e41af0ef77a339",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151039",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/vf_swapuv: do not swap the planes of a frame that could not be allocated.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/b9cdad4deff361ade1bc8fac5a9aa8256734f07f",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151040",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/af_headphone: do not use more HRIR channel pairs than mapped channels.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/139484ae0098d5919be380191beaa75c511c5571",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151041",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/vf_dctdnoiz: reject video narrower than the block size.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/70ff007fe1ec7526c099830304f638926af501bc",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151042",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/vf_dctdnoiz: copy the border that is not denoised per plane.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/8bebb7767c5f3b7d7ff0b80979550a876c7f42b6",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151043",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/af_vibrato: clear the delay buffers.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/f87a7bf531a9fbd7f62f698fe09c78604ff1faa1",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151044",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/vf_histogram: skip components the output format has no plane for.",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/723ffeeaae08b03ccdf247b74741b6a2f4ea3496",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-151045",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: avfilter/src_movie: check the frame allocated in get_buffer().",
+    "ref": "https://github.com/FFmpeg/FFmpeg/commit/887f4aeb04ce588bcd717e85b52f8f905878b12d",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-147483",
+    "component": "python",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: [3.14] gh-163335: Fail parsing an HTTP response with conflicting Content-Lengths (GH-163346) (GH-163469).",
+    "ref": "https://github.com/python/cpython/commit/03cc8bb1ea4d62d069124cebba437e2c7145021c",
+    "versions": [
+      "3.14.11"
+    ]
+  },
+  {
+    "cve": "CVE-2026-150646",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: swscale/utils: validate scaler parameters and guard filter overflow.",
+    "ref": "https://code.ffmpeg.org/FFmpeg/FFmpeg/commit/9b549fe43de316f360614e47a0a86f0787812a24",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-150003",
+    "component": "ffmpeg",
+    "status": "accepted",
+    "versions": [
+      "9.1"
+    ],
+    "expires": "2027-02-15",
+    "reason": "Medium: a video with unassigned colour primaries crashes the process during 3D LUT colour mapping. The fix is an open upstream pull request (26832); no release carries it.",
+    "ref": "https://code.ffmpeg.org/FFmpeg/FFmpeg/issues/26788"
   }
 ]

@@ -26,6 +26,17 @@
     "ref": "https://www.vulncheck.com/advisories/sqlite-cli-through-3.54.1-command-injection-via-recover-output"
   },
   {
+    "cve": "CVE-2026-152923",
+    "component": "sqlite-libs",
+    "status": "accepted",
+    "versions": [
+      "3.54.1-r1"
+    ],
+    "expires": "2027-02-15",
+    "reason": "Medium: use-after-free read in FTS5 auxiliary functions, only for someone who can already run SQL. Fixed upstream (check-in c4b3ee0d69) but in no SQLite release or Alpine package yet.",
+    "ref": "https://sqlite.org/src/info/c4b3ee0d69"
+  },
+  {
     "cve": "CVE-2026-16052",
     "component": "python",
     "status": "fixed",

@@ -37,6 +37,7 @@ A finding is closed only by an entry in `alpine/triage.json`, `glibc/triage.json
 | Status | Meaning | Scope |
 |---|---|---|
 | `fixed` | scanner false positive: the shipped version carries the fix (`fixed_in`, one version per release line) | until the version drops below it |
+| `patched` | the upstream fix is not released yet and `glibc/patches/<component>/<cve>.patch` is applied to the source at build time | the assessed `versions`: the next release drops the patch |
 | `not_affected`, `disputed` | the vulnerable code is not shipped or not reachable | the assessed `versions`, until `expires` |
 | `accepted` | really vulnerable, no fix exists for the shipped line; never for a Critical or High, which blocks until fixed or removed | the assessed `versions`, until `expires`; counted in the table |
 
@@ -52,6 +53,8 @@ gh attestation verify oci://ghcr.io/dorskfr/base-alpine@sha256:... --owner Dorsk
 ### Updates
 
 `update.yml` runs daily. It opens `bump/digests` when a pinned `FROM` tag has a new digest, and `automerge.yml` merges it once every workflow passed on its head commit and the diff is only `FROM` digest lines. It opens `bump/sources` for new upstream tarballs in `glibc/sources.tsv` (version and SHA-256, checked against the upstream's published hash where there is one) and for new scanner releases (pinned by SHA-256 in `.github/actions/scanners`); that PR always needs a human review. Dependabot bumps the GitHub Actions.
+
+The workflow only pushes those branches: Actions may not open pull requests in this repository. `scripts/open-bump-prs.sh` opens them from a machine where `gh` is signed in, every two hours through `scripts/open-bump-prs.timer` (`systemctl --user enable --now "$PWD/scripts/open-bump-prs.timer"`, after `systemctl --user link` for the service).
 
 ## Current vulnerabilities
 
