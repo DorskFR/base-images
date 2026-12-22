@@ -453,5 +453,26 @@
     "versions": [
       "3.14.11"
     ]
+  },
+  {
+    "cve": "CVE-2026-150646",
+    "component": "ffmpeg",
+    "status": "patched",
+    "reason": "Upstream fix, not in a release yet: swscale/utils: validate scaler parameters and guard filter overflow.",
+    "ref": "https://code.ffmpeg.org/FFmpeg/FFmpeg/commit/9b549fe43de316f360614e47a0a86f0787812a24",
+    "versions": [
+      "9.1"
+    ]
+  },
+  {
+    "cve": "CVE-2026-150003",
+    "component": "ffmpeg",
+    "status": "accepted",
+    "versions": [
+      "9.1"
+    ],
+    "expires": "2027-02-15",
+    "reason": "Medium: a video with unassigned colour primaries crashes the process during 3D LUT colour mapping. The fix is an open upstream pull request (26832); no release carries it.",
+    "ref": "https://code.ffmpeg.org/FFmpeg/FFmpeg/issues/26788"
   }
 ]
