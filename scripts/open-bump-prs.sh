@@ -6,7 +6,10 @@ repo=${REPO:-DorskFR/base-images}
 
 open_pr() {
   local branch=$1 label=$2 ahead message title body
-  ahead=$(gh api "repos/$repo/compare/main...$branch" -q .ahead_by 2>/dev/null) || { echo "$branch: no branch"; return; }
+  if ! ahead=$(gh api "repos/$repo/compare/main...$branch" -q .ahead_by 2>&1); then
+    if [[ $ahead == *"HTTP 404"* ]]; then echo "$branch: no branch"; return; fi
+    echo "$branch: $ahead" >&2; exit 1
+  fi
   [ "$ahead" -gt 0 ] || { echo "$branch: nothing new"; return; }
   if [ -n "$(gh pr list -R "$repo" --head "$branch" --base main --state open --json number -q '.[].number')" ]; then
     echo "$branch: already open"; return
