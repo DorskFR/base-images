@@ -84,6 +84,8 @@ Severity columns count every known vulnerability, including accepted ones. Accep
 | `base-glibc-python` | `3.14` | + CPython, OpenSSL 3.5, zlib, libffi, xz, bzip2, sqlite, expat, mpdecimal |
 | `base-python-media` | `3.14` | + ffmpeg 9.1 with libopus and NVENC/NVDEC (driver ≥ 570), espeak-ng with its data (`PHONEMIZER_ESPEAK_LIBRARY` is set) |
 
+`base-glibc-python:3.14-ffmpeg` still exists in the registry but is no longer built, so it gets no security fixes: use `base-python-media:3.14`.
+
 For software that needs glibc: CUDA/torch and other manylinux wheels, dynamically linked binaries. Every component is compiled from the upstream release pinned by SHA-256 in `glibc/sources.tsv` (`glibc/Dockerfile`); nothing from the Debian builder ships. No shell and no package manager; the images run as uid 65532.
 
 Trivy finds nothing to scan in a source-built image and Grype only recognises the CPython and ffmpeg binaries, so `scripts/cve_gate.py` also matches each component's CPE at its exact version against NVD (by keyword for mpdecimal, which NVD has no product for), and `scripts/upstream.py` fails when a component is behind its upstream release: NVD often has no CPE data for a CVE in its first weeks, and upstream security fixes always ship as a new release. Binaries Syft finds must match the versions declared in `sources.tsv`. The SBOM in the image (`/usr/share/base-images/sbom.cdx.json`) records the declared sources, the compiler and the SHA-256 of `glibc/Dockerfile`.
