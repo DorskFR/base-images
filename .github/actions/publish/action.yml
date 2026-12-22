@@ -37,10 +37,21 @@ runs:
         set -euo pipefail
         echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
         echo "$TOKEN" | cosign login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        # ghcr sometimes refuses a complete push with "unknown blob"; the same image goes through later.
+        push() {
+          local n
+          docker push --quiet "$1" && return
+          for n in 1 2 3 4; do
+            echo "push of $1 failed, retry $n of 4" >&2
+            sleep $((n * ${RETRY_WAIT:-30}))
+            docker push "$1" && return
+          done
+          return 1
+        }
         digest=""
         for t in $TAGS; do
           docker tag "$CANDIDATE" "$IMAGE:$t"
-          docker push --quiet "$IMAGE:$t"
+          push "$IMAGE:$t"
           d=$(docker buildx imagetools inspect "$IMAGE:$t" --format '{{json .Manifest}}' | jq -r .digest)
           if [ -n "$digest" ] && [ "$d" != "$digest" ]; then echo "$IMAGE:$t is $d, expected $digest" >&2; exit 1; fi
           digest=$d
