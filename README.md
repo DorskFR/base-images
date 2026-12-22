@@ -53,6 +53,8 @@ gh attestation verify oci://ghcr.io/dorskfr/base-alpine@sha256:... --owner Dorsk
 
 `update.yml` runs daily. It opens `bump/digests` when a pinned `FROM` tag has a new digest, and `automerge.yml` merges it once every workflow passed on its head commit and the diff is only `FROM` digest lines. It opens `bump/sources` for new upstream tarballs in `glibc/sources.tsv` (version and SHA-256, checked against the upstream's published hash where there is one) and for new scanner releases (pinned by SHA-256 in `.github/actions/scanners`); that PR always needs a human review. Dependabot bumps the GitHub Actions.
 
+The workflow only pushes those branches: Actions may not open pull requests in this repository. `scripts/open-bump-prs.sh` opens them from a machine where `gh` is signed in, every two hours through `scripts/open-bump-prs.timer` (`systemctl --user enable --now "$PWD/scripts/open-bump-prs.timer"`, after `systemctl --user link` for the service).
+
 ## Current vulnerabilities
 
 <!-- cve-report:start -->

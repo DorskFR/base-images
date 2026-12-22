@@ -1,0 +1,7 @@
+[Unit]
+Description=Open the pull requests for base-images bump branches
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/share/mise/shims:/usr/bin:/bin
+ExecStart=%h/Documents/base-images/scripts/open-bump-prs.sh
