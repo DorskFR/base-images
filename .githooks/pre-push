@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+bash -n scripts/open-bump-prs.sh
+exec python3 -m unittest discover -s scripts -p 'test_*.py'
