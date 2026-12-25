@@ -59,21 +59,21 @@ The workflow only pushes those branches: Actions may not open pull requests in t
 ## Current vulnerabilities
 
 <!-- cve-report:start -->
-Findings in the digest each tag points to now, rescanned daily by [`report.yml`](https://github.com/DorskFR/base-images/actions/workflows/report.yml). Last change: 2026-12-24.
+Findings in the digest each tag points to now, rescanned daily by [`report.yml`](https://github.com/DorskFR/base-images/actions/workflows/report.yml). Last change: 2026-12-25.
 
 Severity columns count every known vulnerability, including accepted ones. Accepted: no fix exists for the shipped release line, recorded with an expiry. Dismissed: scanner false positives (fixed by a backport, not applicable), not counted. Runtime: the Node.js or CPython version against its upstream release line. Coverage: whether every expected inventory was found.
 
 | Image | Digest | Built | Critical | High | Medium | Low | Fixable | Accepted | Dismissed | Runtime | Sources | Coverage |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|---|
-| `base-alpine:3.24` | [`7c7e6e086149`](https://github.com/DorskFR/base-images/pkgs/container/base-alpine) | 2026-12-24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | Trivy, Grype | complete |
-| `base-node:26` | [`5989958b39bf`](https://github.com/DorskFR/base-images/pkgs/container/base-node) | 2026-12-24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | node 26.15.1 ✓ | Trivy, Grype, nodejs.org | complete |
-| `base-python:3.14` | [`2103153e9cbb`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-23 | 0 | 2 | 5 | 2 | 4 | 5 | 5 | python 3.14.11 ✓ | Trivy, Grype, python.org | complete |
-| `base-python:3.15` | [`ea3852308402`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-23 | 0 | 2 | 4 | 2 | 3 | 4 | 5 | python 3.15.3 ✓ | Trivy, Grype, python.org | complete |
+| `base-alpine:3.24` | [`6628d8c3807c`](https://github.com/DorskFR/base-images/pkgs/container/base-alpine) | 2026-12-25 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | Trivy, Grype | complete |
+| `base-node:26` | [`6f8d60eda88d`](https://github.com/DorskFR/base-images/pkgs/container/base-node) | 2026-12-25 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | node 26.15.1 ✓ | Trivy, Grype, nodejs.org | complete |
+| `base-python:3.14` | [`2103153e9cbb`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-23 | 0 | 2 | 14 | 2 | 4 | 5 | 5 | python 3.14.11 ✓ | Trivy, Grype, python.org | complete |
+| `base-python:3.15` | [`ea3852308402`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-23 | 0 | 2 | 13 | 2 | 3 | 4 | 5 | python 3.15.3 ✓ | Trivy, Grype, python.org | complete |
 | `base-static:debian13` | [`1306fdf38923`](https://github.com/DorskFR/base-images/pkgs/container/base-static) | — | 0 | 0 | 0 | 0 | 0 | — | — | — | Trivy, Grype | complete |
 | `base-glibc:2.44` | [`7357ed71c921`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc) | 2026-12-22 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | — | Trivy, Grype, NVD | complete |
 | `base-glibc-python:3.14` | [`a12bbfe5d80d`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc-python) | 2026-12-22 | 0 | 0 | 1 | 2 | 3 | 3 | 10 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
 | `base-python-media:3.14` | [`88e726205529`](https://github.com/DorskFR/base-images/pkgs/container/base-python-media) | 2026-12-22 | 0 | 0 | 2 | 4 | 3 | 5 | 41 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
-| `desktop-hardened:26.04-20261210143958` | [`c58bd9f9a8f6`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2026-12-24 | 0 | 2 | 5144 | 105 | 4 | — | — | — | Trivy, Grype | complete |
+| `desktop-hardened:26.04-20261210143958` | [`c58bd9f9a8f6`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2026-12-24 | 0 | 2 | 5153 | 105 | 5 | — | — | — | Trivy, Grype | complete |
 <!-- cve-report:end -->
 
 ## base-glibc and base-python-media: built from source
