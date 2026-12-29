@@ -59,14 +59,14 @@ The workflow only pushes those branches: Actions may not open pull requests in t
 ## Current vulnerabilities
 
 <!-- cve-report:start -->
-Findings in the digest each tag points to now, rescanned daily by [`report.yml`](https://github.com/DorskFR/base-images/actions/workflows/report.yml). Last change: 2026-12-28.
+Findings in the digest each tag points to now, rescanned daily by [`report.yml`](https://github.com/DorskFR/base-images/actions/workflows/report.yml). Last change: 2026-12-29.
 
 Severity columns count every known vulnerability, including accepted ones. Accepted: no fix exists for the shipped release line, recorded with an expiry. Dismissed: scanner false positives (fixed by a backport, not applicable), not counted. Runtime: the Node.js or CPython version against its upstream release line. Coverage: whether every expected inventory was found.
 
 | Image | Digest | Built | Critical | High | Medium | Low | Fixable | Accepted | Dismissed | Runtime | Sources | Coverage |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|---|
-| `base-alpine:3.24` | [`25f12833b0b5`](https://github.com/DorskFR/base-images/pkgs/container/base-alpine) | 2026-12-28 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | Trivy, Grype | complete |
-| `base-node:26` | [`a71e834f641f`](https://github.com/DorskFR/base-images/pkgs/container/base-node) | 2026-12-28 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | node 26.15.1 ✓ | Trivy, Grype, nodejs.org | complete |
+| `base-alpine:3.24` | [`caa4f43fc272`](https://github.com/DorskFR/base-images/pkgs/container/base-alpine) | 2026-12-29 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | Trivy, Grype | complete |
+| `base-node:26` | [`b2ba3f604195`](https://github.com/DorskFR/base-images/pkgs/container/base-node) | 2026-12-29 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | node 26.15.1 ✓ | Trivy, Grype, nodejs.org | complete |
 | `base-python:3.14` | [`2103153e9cbb`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-23 | 0 | 2 | 14 | 2 | 4 | 5 | 5 | python 3.14.11 ✓ | Trivy, Grype, python.org | complete |
 | `base-python:3.15` | [`ea3852308402`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-23 | 0 | 2 | 13 | 2 | 3 | 4 | 5 | python 3.15.3 ✓ | Trivy, Grype, python.org | complete |
 | `base-static:debian13` | [`1306fdf38923`](https://github.com/DorskFR/base-images/pkgs/container/base-static) | — | 0 | 0 | 0 | 0 | 0 | — | — | — | Trivy, Grype | complete |
