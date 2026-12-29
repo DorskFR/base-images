@@ -138,5 +138,126 @@
     "expires": "2027-03-14",
     "reason": "Medium: poplib command injection when a caller passes untrusted input as a command. Fixed in 3.15, not backported to 3.14.",
     "ref": "https://nvd.nist.gov/vuln/detail/CVE-2025-15367"
+  },
+  {
+    "cve": "CVE-2026-154741",
+    "component": "sqlite-libs",
+    "status": "accepted",
+    "versions": [
+      "3.54.1-r1"
+    ],
+    "expires": "2027-01-12",
+    "reason": "Medium: use-after-free in FTS5 highlight(), with a crafted database. Fixed upstream after 3.55.0; no SQLite release or Alpine package has the fix yet.",
+    "ref": "https://sqlite.org/src/info/e9fd3210bc"
+  },
+  {
+    "cve": "CVE-2026-154742",
+    "component": "sqlite-libs",
+    "status": "accepted",
+    "versions": [
+      "3.54.1-r1"
+    ],
+    "expires": "2027-01-12",
+    "reason": "Medium: heap over-read in FTS5 with secure-delete, for someone who can run SQL. Fixed upstream after 3.55.0; no SQLite release or Alpine package has the fix yet.",
+    "ref": "https://sqlite.org/src/info/89c3edfb3a"
+  },
+  {
+    "cve": "CVE-2026-156327",
+    "component": "sqlite-libs",
+    "status": "not_affected",
+    "versions": [
+      "3.54.1-r1"
+    ],
+    "expires": "2027-01-12",
+    "reason": "In the SHA1 extension (ext/misc/sha1.c), which libsqlite3 does not contain: the image lists no sha1 SQL function.",
+    "ref": "https://sqlite.org/src/info/bd9d4b843f"
+  },
+  {
+    "cve": "CVE-2026-156328",
+    "component": "sqlite-libs",
+    "status": "accepted",
+    "versions": [
+      "3.54.1-r1"
+    ],
+    "expires": "2027-01-12",
+    "reason": "Medium: stack exhaustion in R-Tree deletes, with a crafted database. Fixed in SQLite 3.55.0; Alpine 3.24 has no fixed package yet.",
+    "ref": "https://sqlite.org/src/info/b6edb25b374b1464"
+  },
+  {
+    "cve": "CVE-2026-156329",
+    "component": "sqlite-libs",
+    "status": "accepted",
+    "versions": [
+      "3.54.1-r1"
+    ],
+    "expires": "2027-01-12",
+    "reason": "Medium: stack exhaustion in VACUUM, with a crafted database. Fixed in SQLite 3.55.0; Alpine 3.24 has no fixed package yet.",
+    "ref": "https://sqlite.org/src/info/eca6785f35034acd"
+  },
+  {
+    "cve": "CVE-2026-156330",
+    "component": "sqlite-libs",
+    "status": "accepted",
+    "versions": [
+      "3.54.1-r1"
+    ],
+    "expires": "2027-01-12",
+    "reason": "Medium: memory leak in rejected FTS5 queries, for someone who can run SQL. Fixed in SQLite 3.55.0; Alpine 3.24 has no fixed package yet.",
+    "ref": "https://sqlite.org/src/info/c91d44a869"
+  },
+  {
+    "cve": "CVE-2026-156331",
+    "component": "sqlite-libs",
+    "status": "accepted",
+    "versions": [
+      "3.54.1-r1"
+    ],
+    "expires": "2027-01-12",
+    "reason": "Medium: memory leak with 100 or more nested RIGHT JOINs, for someone who can run SQL. Fixed in SQLite 3.55.0; Alpine 3.24 has no fixed package yet.",
+    "ref": "https://sqlite.org/src/info/2dc38f64c1a4967a"
+  },
+  {
+    "cve": "CVE-2026-156332",
+    "component": "sqlite-libs",
+    "status": "not_affected",
+    "versions": [
+      "3.54.1-r1"
+    ],
+    "expires": "2027-01-12",
+    "reason": "In the sqlite3 command-line shell (ext/qrf); sqlite-libs ships only libsqlite3.",
+    "ref": "https://sqlite.org/src/info/3e6a95842ea14ca5"
+  },
+  {
+    "cve": "CVE-2026-156333",
+    "component": "sqlite-libs",
+    "status": "accepted",
+    "versions": [
+      "3.54.1-r1"
+    ],
+    "expires": "2027-01-12",
+    "reason": "Medium: memory leak in FTS3/FTS4 queries on a crafted index under a heap limit. Fixed in SQLite 3.55.0; Alpine 3.24 has no fixed package yet.",
+    "ref": "https://sqlite.org/src/info/05f0ce6ccc"
+  },
+  {
+    "cve": "CVE-2026-156334",
+    "component": "sqlite-libs",
+    "status": "accepted",
+    "versions": [
+      "3.54.1-r1"
+    ],
+    "expires": "2027-01-12",
+    "reason": "Medium: divide by zero in FTS3/FTS4 MATCH, with a crafted database. Fixed in SQLite 3.55.0; Alpine 3.24 has no fixed package yet.",
+    "ref": "https://sqlite.org/src/info/0890bfc77a"
+  },
+  {
+    "cve": "CVE-2026-156335",
+    "component": "sqlite-libs",
+    "status": "not_affected",
+    "versions": [
+      "3.54.1-r1"
+    ],
+    "expires": "2027-01-12",
+    "reason": "Needs SQLITE_ENABLE_HIDDEN_COLUMNS; PRAGMA compile_options in the image does not list it.",
+    "ref": "https://sqlite.org/src/info/0f62467761be5d8d"
   }
 ]
