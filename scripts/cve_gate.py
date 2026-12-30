@@ -13,7 +13,7 @@ A match passes only through a triage.json entry with a reason and a ref:
   not_affected  assessed for the shipped version (versions) and not yet past expires
   disputed      same as not_affected
   accepted      known vulnerable with no fix in the shipped line; versions and expires.
-                Never for a Critical or High CVE: those block until fixed or removed.
+                Never for a Critical CVE. For a High only as an exception, see exception_problem().
 """
 
 import argparse
@@ -35,6 +35,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATCHES = [os.path.join(ROOT, family, "patches") for family in ("glibc", "python")]
 BRANCH = os.path.join(ROOT, "glibc", "branch")
 SCOPED = {"not_affected", "disputed", "accepted"}
+LOWER = {"MODERATE", "MEDIUM", "LOW"}
+EXCEPTION_DAYS = 45
+# Where the makers publish their advisories. A package that is not here gets no exception.
+ADVISORIES = {
+    "libssl3": "https://openssl-library.org/news/secadv/",
+    "libcrypto3": "https://openssl-library.org/news/secadv/",
+}
 
 
 def version_key(v):
@@ -199,6 +206,34 @@ def load_triage(paths):
     return entries
 
 
+def exception_problem(entry, name, today):
+    """Why an accepted entry does not let a High through, or None when it does.
+
+    The maker itself must rate the CVE lower ("maker": {"rating", "ref"}, ref being the
+    maker's own advisory), and the entry must end within EXCEPTION_DAYS.
+    """
+    maker = entry.get("maker") or {}
+    if not maker.get("rating"):
+        return "no rating by the maker"
+    if maker["rating"].upper() not in LOWER:
+        return f"the maker rates it {maker['rating']}"
+    site = ADVISORIES.get(name)
+    if site is None:
+        return f"no advisory site known for the maker of {name}"
+    ref = maker.get("ref") or ""
+    if not ref.startswith(site) or ref == site:
+        return f"no link to the maker's advisory ({site}...)"
+    try:
+        expires = datetime.date.fromisoformat(entry.get("expires") or "")
+    except ValueError:
+        return "no valid end date"
+    if expires < today:
+        return f"the exception ended on {expires}"
+    if (expires - today).days > EXCEPTION_DAYS:
+        return f"the end date {expires} is more than {EXCEPTION_DAYS} days away"
+    return None
+
+
 def judge(comp, cve, triage, today=None, severity=None):
     entry = entry_for(triage, cve, comp["name"])
     if entry is None:
@@ -206,6 +241,7 @@ def judge(comp, cve, triage, today=None, severity=None):
     if not entry.get("reason") or not entry.get("ref"):
         return False, "triage entry needs reason and ref"
     status = entry["status"]
+    today = today or datetime.date.today()
     if status == "fixed":
         if on_branch(comp, entry["fixed_in"]) or is_fixed(comp["version"], entry["fixed_in"]):
             return True, f"fixed in {entry['fixed_in']}"
@@ -217,12 +253,13 @@ def judge(comp, cve, triage, today=None, severity=None):
             return False, f"no patches/{comp['name']}/{cve}.patch"
         return True, f"patched in {comp['version']}"
     if status == "accepted" and severity in BLOCKING:
-        return False, f"{severity} cannot be accepted: fix or remove the component"
+        problem = "never for a CRITICAL" if severity != "HIGH" else exception_problem(entry, comp["name"], today)
+        if problem:
+            return False, f"{severity} cannot be accepted ({problem}): fix or remove the component"
     if status in SCOPED:
         if comp["version"] not in entry.get("versions", []):
             return False, f"{status} assessed for {entry.get('versions')}, shipping {comp['version']}: re-assess"
         expires = entry.get("expires")
-        today = today or datetime.date.today()
         if not expires or datetime.date.fromisoformat(expires) < today:
             return False, f"{status} expired on {expires}: re-assess"
         return True, f"{status} until {expires}"

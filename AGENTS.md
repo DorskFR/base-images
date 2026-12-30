@@ -16,7 +16,8 @@ This project follows kihon (`~/Documents/kihon`). The rules below are specific t
 ## Rules
 
 - A finding is closed only by an entry in `alpine/triage.json`, `python/triage.json`, `glibc/triage.json` or
-  `desktop/triage.json` with a reason and a reference. A Critical or High is never `accepted`.
+  `desktop/triage.json` with a reason and a reference. A Critical is never `accepted`; a High only when its maker rates it
+  lower, with `maker` (rating, link to the maker's advisory) and an end within 45 days.
 - `inventory/<image>.txt` lists the ELF files no OS package owns; a new one fails the build until it is listed.
 - A `patched` entry needs `<family>/patches/<component>/<cve>.patch`. It holds for the assessed version only: the next
   release drops the patch.

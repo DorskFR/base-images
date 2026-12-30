@@ -67,6 +67,17 @@ class ScanGateTest(unittest.TestCase):
         f = run(trivy(tv("CVE-1", "busybox", severity="HIGH")), grype(), triage)
         self.assertEqual((f[0]["verdict"], scan_gate.counts(f)["open"]), ("open", 1))
 
+    def test_exception_is_counted_and_carries_what_the_report_shows(self):
+        maker = {"rating": "Low", "ref": "https://openssl-library.org/news/secadv/20261222.txt"}
+        triage = [{"cve": "CVE-1", "component": "libssl3", "status": "accepted", "versions": ["1"],
+                   "expires": "2027-01-20", "reason": "r", "ref": "u", "maker": maker}]
+        f = run(trivy(tv("CVE-1", "libssl3", severity="HIGH")), grype(), triage)
+        c = scan_gate.counts(f)
+        self.assertEqual((c["open"], c["accepted"], c["HIGH"]), (0, 1, 1))
+        self.assertEqual(f[0]["exception"], {"maker": maker, "reason": "r", "expires": "2027-01-20"})
+        f = run(trivy(tv("CVE-1", "libssl3", severity="MEDIUM")), grype(), triage)
+        self.assertNotIn("exception", f[0])
+
     def test_expired_acceptance_reopens(self):
         triage = [{"cve": "CVE-1", "component": "busybox", "status": "accepted", "versions": ["1"],
                    "expires": "2026-12-01", "reason": "r", "ref": "u"}]

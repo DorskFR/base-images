@@ -177,15 +177,36 @@ def render_table(rows):
     return "\n".join(lines + [render_row(t) for t in rows])
 
 
+def render_exceptions(rows):
+    """The High findings that an exception lets through, or "" when there are none."""
+    seen = {}
+    for t in rows:
+        for f in t["exceptions"]:
+            key = (f["id"], f["severity"], json.dumps(f["exception"], sort_keys=True))
+            pkgs, images = seen.setdefault(key, (set(), []))
+            pkgs.add(f"{f['pkg']} {f['version']}")
+            image = f"`{t['image']}:{t['tag']}`"
+            if image not in images:
+                images.append(image)
+    if not seen:
+        return ""
+    lines = ["| Exception | Packages | Images | Scanners | Maker | Until | Reason |", "|" + "---|" * 7]
+    for (cve, sev, exception), (pkgs, images) in sorted(seen.items()):
+        e = json.loads(exception)
+        lines.append(f"| {cve} | {', '.join(sorted(pkgs))} | {', '.join(images)} | {sev.capitalize()} | "
+                     f"[{e['maker']['rating']}]({e['maker']['ref']}) | {e['expires']} | {e['reason']} |")
+    return "\n".join(lines)
+
+
 def splice(readme, table, today):
     start, end = readme.index(START) + len(START), readme.index(END)
-    if render_table_of(readme[start:end]) == table:
+    if render_table_of(readme[start:end]) == render_table_of(table):
         return readme
     block = (
         f"\nFindings in the digest each tag points to now, rescanned daily by "
         f"[`report.yml`]({REPO}/actions/workflows/report.yml). Last change: {today}.\n\n"
         "Severity columns count every known vulnerability, including accepted ones. Accepted: no fix exists for the "
-        "shipped release line, recorded with an expiry. Dismissed: scanner false positives (fixed by a backport, "
+        "shipped release line, recorded with an expiry; an accepted High is an exception, listed below the table. Dismissed: scanner false positives (fixed by a backport, "
         "not applicable), not counted. Runtime: the Node.js or CPython version against its upstream release line. "
         "Coverage: whether every expected inventory was found.\n\n"
         f"{table}\n"
@@ -207,6 +228,7 @@ def scan_target(t, root, sources, nvd):
     triage = cve_gate.load_triage(os.path.join(root, path) for path in t["triage"])
     findings = scan_gate.judge(scan_gate.merge(*streams), triage)
     t["counts"] = scan_gate.counts(findings)
+    t["exceptions"] = [f for f in findings if "exception" in f]
     t["problems"] = scan_gate.inventory_problems(trivy, grype, t["os"]) if t["os"] != "ubuntu" else []
     if t["runtime"]:
         run("docker", "pull", "--quiet", pinned)
@@ -235,7 +257,7 @@ def main():
         readme = f.read()
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     with open(path, "w") as f:
-        f.write(splice(readme, render_table(rows), today))
+        f.write(splice(readme, "\n\n".join(filter(None, [render_table(rows), render_exceptions(rows)])), today))
 
 
 if __name__ == "__main__":

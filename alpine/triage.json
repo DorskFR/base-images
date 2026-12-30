@@ -289,5 +289,23 @@
     "expires": "2027-02-15",
     "reason": "Medium: busybox wget follows a redirect to another host with the credentials of the first URL; only for a URL that carries a user and password. No BusyBox release or Alpine package has a fix yet.",
     "ref": "https://www.vulncheck.com/advisories/busybox-wget-through-1.38.0-credential-exposure-via-cross-origin-http-redirect"
+  },
+  {
+    "cve": "CVE-2026-120664",
+    "component": [
+      "libssl3",
+      "libcrypto3"
+    ],
+    "status": "accepted",
+    "versions": [
+      "3.5.10-r0"
+    ],
+    "expires": "2027-02-02",
+    "maker": {
+      "rating": "Low",
+      "ref": "https://openssl-library.org/news/secadv/20261222.txt"
+    },
+    "reason": "Checking a crafted certificate chain can take up to about a minute of CPU, but only in a program whose verify callback accepts every error, and the chain is still rejected; the fix comes with OpenSSL 3.5.11 on 26 January 2027.",
+    "ref": "https://openssl-library.org/news/secadv/20261222.txt"
   }
 ]
