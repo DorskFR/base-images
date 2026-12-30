@@ -259,5 +259,35 @@
     "expires": "2027-01-12",
     "reason": "Needs SQLITE_ENABLE_HIDDEN_COLUMNS; PRAGMA compile_options in the image does not list it.",
     "ref": "https://sqlite.org/src/info/0f62467761be5d8d"
+  },
+  {
+    "cve": "CVE-2026-157324",
+    "component": [
+      "busybox",
+      "busybox-binsh",
+      "ssl_client"
+    ],
+    "status": "not_affected",
+    "versions": [
+      "1.37.0-r35"
+    ],
+    "expires": "2027-06-14",
+    "reason": "In BusyBox httpd, which Alpine ships in busybox-extras: busybox --list in these images has no httpd.",
+    "ref": "https://www.vulncheck.com/advisories/busybox-httpd-1.31.0-through-1.38.0-http-proxy-injection-via-proxy-header"
+  },
+  {
+    "cve": "CVE-2026-157325",
+    "component": [
+      "busybox",
+      "busybox-binsh",
+      "ssl_client"
+    ],
+    "status": "accepted",
+    "versions": [
+      "1.37.0-r35"
+    ],
+    "expires": "2027-02-15",
+    "reason": "Medium: busybox wget follows a redirect to another host with the credentials of the first URL; only for a URL that carries a user and password. No BusyBox release or Alpine package has a fix yet.",
+    "ref": "https://www.vulncheck.com/advisories/busybox-wget-through-1.38.0-credential-exposure-via-cross-origin-http-redirect"
   }
 ]
