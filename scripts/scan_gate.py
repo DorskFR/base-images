@@ -182,7 +182,7 @@ def main():
     ap.add_argument("image")
     ap.add_argument("--trivy", required=True)
     ap.add_argument("--grype", required=True)
-    ap.add_argument("--triage")
+    ap.add_argument("--triage", nargs="+", default=[])
     ap.add_argument("--os", dest="expect_os", required=True, choices=["alpine", "debian", "none"])
     ap.add_argument("--trivy-version")
     ap.add_argument("--grype-db")
@@ -193,7 +193,7 @@ def main():
     args = ap.parse_args()
 
     trivy, grype = load(args.trivy), load(args.grype)
-    findings = judge(merge(trivy_findings(trivy), grype_findings(grype)), load(args.triage, []))
+    findings = judge(merge(trivy_findings(trivy), grype_findings(grype)), cve_gate.load_triage(args.triage))
     problems = inventory_problems(trivy, grype, args.expect_os)
     if args.syft and args.declared:
         problems += declared_problems(load(args.syft), args.declared)

@@ -7,9 +7,9 @@ on:
     branches: [main]
   push:
     branches: [main]
-    paths: ["scripts/**", "glibc/triage.json", "alpine/triage.json", ".github/actions/scanners/**", ".github/workflows/report.yml"]
+    paths: ["scripts/**", "glibc/triage.json", "alpine/triage.json", "python/triage.json", ".github/actions/scanners/**", ".github/workflows/report.yml"]
   pull_request:
-    paths: ["scripts/**", "glibc/triage.json", "alpine/triage.json", ".github/actions/scanners/**", ".github/workflows/report.yml"]
+    paths: ["scripts/**", "glibc/triage.json", "alpine/triage.json", "python/triage.json", ".github/actions/scanners/**", ".github/workflows/report.yml"]
   workflow_dispatch:
 
 permissions:

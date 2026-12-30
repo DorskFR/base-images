@@ -8,7 +8,7 @@ nvd column:
 
 A match passes only through a triage.json entry with a reason and a ref:
   fixed         the shipped version is at least fixed_in (a version, or one per release line)
-  patched       glibc/patches/<component>/<cve>.patch is applied to the shipped version (versions)
+  patched       <family>/patches/<component>/<cve>.patch is applied to the shipped version (versions)
   not_affected  assessed for the shipped version (versions) and not yet past expires
   disputed      same as not_affected
   accepted      known vulnerable with no fix in the shipped line; versions and expires.
@@ -30,7 +30,8 @@ NVD = "https://services.nvd.nist.gov/rest/json"
 
 
 PRERELEASE = {"a", "alpha", "b", "beta", "c", "rc", "pre", "preview", "dev"}
-PATCHES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "glibc", "patches")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PATCHES = [os.path.join(ROOT, family, "patches") for family in ("glibc", "python")]
 SCOPED = {"not_affected", "disputed", "accepted"}
 
 
@@ -154,6 +155,14 @@ def entry_for(triage, cve, name):
     return None
 
 
+def load_triage(paths):
+    entries = []
+    for path in paths:
+        with open(path) as f:
+            entries += json.load(f)
+    return entries
+
+
 def judge(comp, cve, triage, today=None, severity=None):
     entry = entry_for(triage, cve, comp["name"])
     if entry is None:
@@ -168,7 +177,7 @@ def judge(comp, cve, triage, today=None, severity=None):
     if status == "patched":
         if comp["version"] not in entry.get("versions", []):
             return False, f"patched {entry.get('versions')}, shipping {comp['version']}: re-assess"
-        if not os.path.isfile(os.path.join(PATCHES, comp["name"], f"{cve}.patch")):
+        if not any(os.path.isfile(os.path.join(root, comp["name"], f"{cve}.patch")) for root in PATCHES):
             return False, f"no patches/{comp['name']}/{cve}.patch"
         return True, f"patched in {comp['version']}"
     if status == "accepted" and severity in BLOCKING:
