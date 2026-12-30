@@ -30,7 +30,7 @@
     "component": "sqlite-libs",
     "status": "accepted",
     "versions": [
-      "3.54.1-r1"
+      "3.54.1-r2"
     ],
     "expires": "2027-02-15",
     "reason": "Medium: use-after-free read in FTS5 auxiliary functions, only for someone who can already run SQL. Fixed upstream (check-in c4b3ee0d69) but in no SQLite release or Alpine package yet.",
@@ -144,7 +144,7 @@
     "component": "sqlite-libs",
     "status": "accepted",
     "versions": [
-      "3.54.1-r1"
+      "3.54.1-r2"
     ],
     "expires": "2027-01-12",
     "reason": "Medium: use-after-free in FTS5 highlight(), with a crafted database. Fixed upstream after 3.55.0; no SQLite release or Alpine package has the fix yet.",
@@ -155,7 +155,7 @@
     "component": "sqlite-libs",
     "status": "accepted",
     "versions": [
-      "3.54.1-r1"
+      "3.54.1-r2"
     ],
     "expires": "2027-01-12",
     "reason": "Medium: heap over-read in FTS5 with secure-delete, for someone who can run SQL. Fixed upstream after 3.55.0; no SQLite release or Alpine package has the fix yet.",
@@ -166,7 +166,7 @@
     "component": "sqlite-libs",
     "status": "not_affected",
     "versions": [
-      "3.54.1-r1"
+      "3.54.1-r2"
     ],
     "expires": "2027-01-12",
     "reason": "In the SHA1 extension (ext/misc/sha1.c), which libsqlite3 does not contain: the image lists no sha1 SQL function.",
@@ -177,7 +177,7 @@
     "component": "sqlite-libs",
     "status": "accepted",
     "versions": [
-      "3.54.1-r1"
+      "3.54.1-r2"
     ],
     "expires": "2027-01-12",
     "reason": "Medium: stack exhaustion in R-Tree deletes, with a crafted database. Fixed in SQLite 3.55.0; Alpine 3.24 has no fixed package yet.",
@@ -188,7 +188,7 @@
     "component": "sqlite-libs",
     "status": "accepted",
     "versions": [
-      "3.54.1-r1"
+      "3.54.1-r2"
     ],
     "expires": "2027-01-12",
     "reason": "Medium: stack exhaustion in VACUUM, with a crafted database. Fixed in SQLite 3.55.0; Alpine 3.24 has no fixed package yet.",
@@ -199,7 +199,7 @@
     "component": "sqlite-libs",
     "status": "accepted",
     "versions": [
-      "3.54.1-r1"
+      "3.54.1-r2"
     ],
     "expires": "2027-01-12",
     "reason": "Medium: memory leak in rejected FTS5 queries, for someone who can run SQL. Fixed in SQLite 3.55.0; Alpine 3.24 has no fixed package yet.",
@@ -210,7 +210,7 @@
     "component": "sqlite-libs",
     "status": "accepted",
     "versions": [
-      "3.54.1-r1"
+      "3.54.1-r2"
     ],
     "expires": "2027-01-12",
     "reason": "Medium: memory leak with 100 or more nested RIGHT JOINs, for someone who can run SQL. Fixed in SQLite 3.55.0; Alpine 3.24 has no fixed package yet.",
@@ -221,7 +221,7 @@
     "component": "sqlite-libs",
     "status": "not_affected",
     "versions": [
-      "3.54.1-r1"
+      "3.54.1-r2"
     ],
     "expires": "2027-01-12",
     "reason": "In the sqlite3 command-line shell (ext/qrf); sqlite-libs ships only libsqlite3.",
@@ -232,7 +232,7 @@
     "component": "sqlite-libs",
     "status": "accepted",
     "versions": [
-      "3.54.1-r1"
+      "3.54.1-r2"
     ],
     "expires": "2027-01-12",
     "reason": "Medium: memory leak in FTS3/FTS4 queries on a crafted index under a heap limit. Fixed in SQLite 3.55.0; Alpine 3.24 has no fixed package yet.",
@@ -243,7 +243,7 @@
     "component": "sqlite-libs",
     "status": "accepted",
     "versions": [
-      "3.54.1-r1"
+      "3.54.1-r2"
     ],
     "expires": "2027-01-12",
     "reason": "Medium: divide by zero in FTS3/FTS4 MATCH, with a crafted database. Fixed in SQLite 3.55.0; Alpine 3.24 has no fixed package yet.",
@@ -254,7 +254,7 @@
     "component": "sqlite-libs",
     "status": "not_affected",
     "versions": [
-      "3.54.1-r1"
+      "3.54.1-r2"
     ],
     "expires": "2027-01-12",
     "reason": "Needs SQLITE_ENABLE_HIDDEN_COLUMNS; PRAGMA compile_options in the image does not list it.",

@@ -28,11 +28,10 @@ jobs:
     strategy:
       matrix:
         source: [plain, patched]
-        sqlite: [python/sqlite/source.env, glibc/sqlite.env]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends tcl-dev
-      - run: python/sqlite/test.sh "${{ matrix.source }}" "${{ matrix.sqlite }}"
+      - run: glibc/sqlite/test.sh "${{ matrix.source }}" glibc/sqlite.env
 
   image:
     needs: [tests, sqlite]
@@ -74,10 +73,6 @@ jobs:
           applets=$(docker run --rm --entrypoint /bin/busybox "$CANDIDATE" --list)
           grep -qx wget <<< "$applets"
           if grep -x httpd <<< "$applets"; then echo "CVE-2026-157324 is triaged as not affected, but httpd is here" >&2; exit 1; fi
-
-      - name: Gate on the SQLite fixes
-        if: matrix.runtime == 'python'
-        run: docker run --rm -i -v "$PWD/python/sqlite:/sqlite:ro" "$CANDIDATE" python3 /sqlite/shipped.py
 
       - name: Gate on runtime release line
         if: matrix.runtime

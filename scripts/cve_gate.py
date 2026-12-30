@@ -32,7 +32,7 @@ NVD = "https://services.nvd.nist.gov/rest/json"
 
 PRERELEASE = {"a", "alpha", "b", "beta", "c", "rc", "pre", "preview", "dev"}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PATCHES = [os.path.join(ROOT, family, "patches") for family in ("glibc", "python")]
+PATCHES = [os.path.join(ROOT, family, "patches") for family in ("glibc",)]
 BRANCH = os.path.join(ROOT, "glibc", "branch")
 SCOPED = {"not_affected", "disputed", "accepted"}
 LOWER = {"MODERATE", "MEDIUM", "LOW"}

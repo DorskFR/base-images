@@ -79,20 +79,6 @@ Severity columns count every known vulnerability, including accepted ones. Accep
 | `desktop-hardened:26.04-20261210143958` | [`11388cd1ca25`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2026-12-30 | 0 | 2 | 5226 | 105 | 4 | — | — | — | Trivy, Grype | complete |
 <!-- cve-report:end -->
 
-## base-python: libsqlite3 with two fixes
-
-Alpine 3.24 has no package for CVE-2026-154739 and CVE-2026-154740, two heap buffer overflows in SQLite's FTS5, so both
-python images carry Alpine's `sqlite-libs` 3.54.1-r1 with the library rebuilt from the same release plus upstream's two fixes.
-
-- `python/sqlite/build.sh` builds it with the options of Alpine's package and fails when a compile option or an exported
-  function differs. Once Alpine ships any other version it does nothing, the image takes Alpine's library, and the build
-  warns that `python/sqlite` can go. A finding in that version needs a new look: the triage entries hold for 3.54.1-r1 only.
-- `python/sqlite/test.sh` runs upstream's test cases under the address sanitizer: the release must overflow in the
-  function each advisory names, the patched source must pass.
-- `python/sqlite/shipped.py` fails the build when the image has that package without the rebuilt library.
-
-The package version stays 3.54.1-r1, so a scanner without this triage still reports both.
-
 ## base-glibc and base-python-media: built from source
 
 | Image | Tags | Contents |

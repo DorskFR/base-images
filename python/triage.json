@@ -2,21 +2,21 @@
   {
     "cve": "CVE-2026-154739",
     "component": "sqlite-libs",
-    "status": "patched",
-    "versions": [
-      "3.54.1-r1"
+    "status": "fixed",
+    "fixed_in": [
+      "3.54.1-r2"
     ],
-    "reason": "High: heap buffer overflow in FTS5 NEAR queries. libsqlite3 is rebuilt with upstream commit 2f98790dd2; one neighbouring line of the patch is changed to fit 3.54.1. python/sqlite/test.sh shows the overflow without the fix and none with it. No SQLite release or Alpine package has the fix yet.",
-    "ref": "https://github.com/sqlite/sqlite/commit/2f98790dd224128726c92a5771334d50fbab5f3a"
+    "reason": "High: heap buffer overflow in FTS5 NEAR queries. Alpine backported upstream commit 2f98790dd2 in 3.54.1-r2; the shipped library caps the page size as the fix does. Grype has no fixed version yet.",
+    "ref": "https://gitlab.alpinelinux.org/alpine/aports/-/commit/c8c8b7b2a136ace03f105eb46d0004b03bf2a18c"
   },
   {
     "cve": "CVE-2026-154740",
     "component": "sqlite-libs",
-    "status": "patched",
-    "versions": [
-      "3.54.1-r1"
+    "status": "fixed",
+    "fixed_in": [
+      "3.54.1-r2"
     ],
-    "reason": "High: heap buffer overflow in fts5MergePrefixLists(). libsqlite3 is rebuilt with upstream commit 2e21a28e8d. python/sqlite/test.sh shows the overflow without the fix and none with it. No SQLite release or Alpine package has the fix yet.",
-    "ref": "https://github.com/sqlite/sqlite/commit/2e21a28e8d6f579abceae3e995797a866e83356e"
+    "reason": "High: heap buffer overflow in fts5MergePrefixLists(). Alpine backported upstream commit 2e21a28e8d in 3.54.1-r2, with the same changed lines. Grype has no fixed version yet.",
+    "ref": "https://gitlab.alpinelinux.org/alpine/aports/-/commit/c8c8b7b2a136ace03f105eb46d0004b03bf2a18c"
   }
 ]

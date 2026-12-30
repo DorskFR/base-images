@@ -1,11 +1,12 @@
 #!/bin/sh
-# test.sh plain|patched [SOURCE.env]: upstream's test cases for the two fixes, under the address sanitizer.
+# test.sh plain|patched SOURCE.env: upstream's test cases for the two fixes, under the address sanitizer.
 # The release must overflow where the advisories say, the patched source must pass. Needs a glibc system with tcl-dev.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-[ -z "${2:-}" ] || export SOURCE=$(realpath "$2")
+SOURCE=$(realpath "$2")
+export SOURCE
 "$here/fetch.sh" "$work" "$1"
 cd "$work"
 cp "$here"/test/*.test ext/fts5/test/
