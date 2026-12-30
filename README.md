@@ -71,9 +71,9 @@ Severity columns count every known vulnerability, including accepted ones. Accep
 | `base-python:3.14` | [`2103153e9cbb`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-23 | 0 | 2 | 14 | 2 | 4 | 16 | 13 | python 3.14.11 ✓ | Trivy, Grype, python.org | complete |
 | `base-python:3.15` | [`ea3852308402`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-23 | 0 | 2 | 13 | 2 | 3 | 15 | 13 | python 3.15.3 ✓ | Trivy, Grype, python.org | complete |
 | `base-static:debian13` | [`1306fdf38923`](https://github.com/DorskFR/base-images/pkgs/container/base-static) | — | 0 | 0 | 0 | 0 | 0 | — | — | — | Trivy, Grype | complete |
-| `base-glibc:2.44` | [`7357ed71c921`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc) | 2026-12-22 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | — | Trivy, Grype, NVD | complete |
-| `base-glibc-python:3.14` | [`a12bbfe5d80d`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc-python) | 2026-12-22 | 0 | 0 | 1 | 2 | 3 | 3 | 10 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
-| `base-python-media:3.14` | [`88e726205529`](https://github.com/DorskFR/base-images/pkgs/container/base-python-media) | 2026-12-22 | 0 | 0 | 2 | 4 | 3 | 6 | 41 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
+| `base-glibc:2.44` | [`d885cd8f34fe`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc) | 2026-12-30 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | — | Trivy, Grype, NVD | complete |
+| `base-glibc-python:3.14` | [`909ccb4888c6`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc-python) | 2026-12-30 | 0 | 0 | 1 | 2 | 3 | 3 | 10 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
+| `base-python-media:3.14` | [`020c8112a012`](https://github.com/DorskFR/base-images/pkgs/container/base-python-media) | 2026-12-30 | 0 | 0 | 2 | 4 | 3 | 6 | 41 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
 | `desktop-hardened:26.04-20261210143958` | [`4957e2feacce`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2026-12-29 | 0 | 2 | 5226 | 105 | 10 | — | — | — | Trivy, Grype | complete |
 <!-- cve-report:end -->
 
