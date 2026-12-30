@@ -64,19 +64,23 @@ The workflow only pushes those branches: Actions may not open pull requests in t
 <!-- cve-report:start -->
 Findings in the digest each tag points to now, rescanned daily by [`report.yml`](https://github.com/DorskFR/base-images/actions/workflows/report.yml). Last change: 2026-12-30.
 
-Severity columns count every known vulnerability, including accepted ones. Accepted: no fix exists for the shipped release line, recorded with an expiry. Dismissed: scanner false positives (fixed by a backport, not applicable), not counted. Runtime: the Node.js or CPython version against its upstream release line. Coverage: whether every expected inventory was found.
+Severity columns count every known vulnerability, including accepted ones. Accepted: no fix exists for the shipped release line, recorded with an expiry; an accepted High is an exception, listed below the table. Dismissed: scanner false positives (fixed by a backport, not applicable), not counted. Runtime: the Node.js or CPython version against its upstream release line. Coverage: whether every expected inventory was found.
 
 | Image | Digest | Built | Critical | High | Medium | Low | Fixable | Accepted | Dismissed | Runtime | Sources | Coverage |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|---|
-| `base-alpine:3.24` | [`631d7de55514`](https://github.com/DorskFR/base-images/pkgs/container/base-alpine) | 2026-12-29 | 0 | 2 | 3 | 0 | 0 | 3 | 3 | — | Trivy, Grype | complete |
-| `base-node:26` | [`38d79ea11f32`](https://github.com/DorskFR/base-images/pkgs/container/base-node) | 2026-12-29 | 0 | 2 | 3 | 0 | 0 | 3 | 3 | node 26.15.1 ✓ | Trivy, Grype, nodejs.org | complete |
-| `base-python:3.14` | [`2103153e9cbb`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-23 | 0 | 2 | 14 | 2 | 4 | 16 | 13 | python 3.14.11 ✓ | Trivy, Grype, python.org | complete |
-| `base-python:3.15` | [`ea3852308402`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-23 | 0 | 2 | 13 | 2 | 3 | 15 | 13 | python 3.15.3 ✓ | Trivy, Grype, python.org | complete |
+| `base-alpine:3.24` | [`631d7de55514`](https://github.com/DorskFR/base-images/pkgs/container/base-alpine) | 2026-12-29 | 0 | 2 | 3 | 0 | 0 | 5 | 3 | — | Trivy, Grype | complete |
+| `base-node:26` | [`38d79ea11f32`](https://github.com/DorskFR/base-images/pkgs/container/base-node) | 2026-12-29 | 0 | 2 | 3 | 0 | 0 | 5 | 3 | node 26.15.1 ✓ | Trivy, Grype, nodejs.org | complete |
+| `base-python:3.14` | [`2103153e9cbb`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-23 | 0 | 4 | 17 | 2 | 4 | 9 | 8 | python 3.14.11 ✓ | Trivy, Grype, python.org | complete |
+| `base-python:3.15` | [`ea3852308402`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-23 | 0 | 4 | 16 | 2 | 3 | 8 | 8 | python 3.15.3 ✓ | Trivy, Grype, python.org | complete |
 | `base-static:debian13` | [`1306fdf38923`](https://github.com/DorskFR/base-images/pkgs/container/base-static) | — | 0 | 0 | 0 | 0 | 0 | — | — | — | Trivy, Grype | complete |
 | `base-glibc:2.44` | [`d885cd8f34fe`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc) | 2026-12-30 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | — | Trivy, Grype, NVD | complete |
 | `base-glibc-python:3.14` | [`909ccb4888c6`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc-python) | 2026-12-30 | 0 | 0 | 1 | 2 | 3 | 3 | 10 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
 | `base-python-media:3.14` | [`020c8112a012`](https://github.com/DorskFR/base-images/pkgs/container/base-python-media) | 2026-12-30 | 0 | 0 | 2 | 4 | 3 | 6 | 41 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
 | `desktop-hardened:26.04-20261210143958` | [`11388cd1ca25`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2026-12-30 | 0 | 2 | 5226 | 105 | 4 | — | — | — | Trivy, Grype | complete |
+
+| Exception | Packages | Images | Scanners | Maker | Until | Reason |
+|---|---|---|---|---|---|---|
+| CVE-2026-120664 | libcrypto3 3.5.10-r0, libssl3 3.5.10-r0 | `base-alpine:3.24`, `base-node:26`, `base-python:3.14`, `base-python:3.15` | High | [Low](https://openssl-library.org/news/secadv/20261222.txt) | 2027-02-02 | Checking a crafted certificate chain can take up to about a minute of CPU, but only in a program whose verify callback accepts every error, and the chain is still rejected; the fix comes with OpenSSL 3.5.11 on 26 January 2027. |
 <!-- cve-report:end -->
 
 ## base-glibc and base-python-media: built from source
