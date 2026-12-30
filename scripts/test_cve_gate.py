@@ -104,6 +104,68 @@ class GateTest(unittest.TestCase):
             nvd = FakeNvd({GLIBC_CPE: [{"id": "CVE-1", "severity": sev}]})
             self.assertEqual(cve_gate.gate([GLIBC], [entry], nvd), failures, sev)
 
+    def judge_exception(self, severity="HIGH", name="libssl3", today=datetime.date(2026, 12, 31), **change):
+        entry = {"cve": "CVE-1", "component": name, "status": "accepted", "versions": ["1"], "expires": "2027-02-02",
+                 "reason": "r", "ref": "u",
+                 "maker": {"rating": "Low", "ref": "https://openssl-library.org/news/secadv/20261222.txt"}, **change}
+        entry = {k: v for k, v in entry.items() if v is not None}
+        return cve_gate.judge({"name": name, "version": "1"}, "CVE-1", [entry], today, severity)
+
+    def assert_blocked(self, why, **change):
+        ok, got = self.judge_exception(**change)
+        self.assertFalse(ok, got)
+        self.assertIn(why, got)
+
+    def test_exception_lets_a_high_through(self):
+        self.assertEqual(self.judge_exception(), (True, "accepted until 2027-02-02"))
+
+    def test_exception_never_for_a_critical(self):
+        self.assert_blocked("never for a CRITICAL", severity="CRITICAL")
+
+    def test_exception_needs_a_rating_by_the_maker(self):
+        ref = "https://openssl-library.org/news/secadv/20261222.txt"
+        self.assert_blocked("no rating by the maker", maker=None)
+        self.assert_blocked("no rating by the maker", maker={"ref": ref})
+
+    def test_exception_needs_a_lower_rating(self):
+        ref = "https://openssl-library.org/news/secadv/20261222.txt"
+        for rating in ("High", "Critical", "unknown"):
+            self.assert_blocked(f"the maker rates it {rating}", maker={"rating": rating, "ref": ref})
+
+    def test_exception_needs_the_makers_own_advisory(self):
+        for ref in (None, "", "https://nvd.nist.gov/vuln/detail/CVE-1", "https://openssl-library.org/news/secadv/"):
+            self.assert_blocked("no link to the maker's advisory", maker={"rating": "Low", "ref": ref})
+
+    def test_exception_needs_a_known_maker(self):
+        self.assert_blocked("no advisory site known", name="busybox")
+
+    def test_exception_needs_a_reason(self):
+        self.assert_blocked("needs reason and ref", reason=None)
+
+    def test_exception_needs_an_end_date(self):
+        self.assert_blocked("no valid end date", expires=None)
+        self.assert_blocked("no valid end date", expires="soon")
+
+    def test_exception_ends(self):
+        self.assert_blocked("ended on 2026-12-30", expires="2026-12-30")
+
+    def test_exception_ends_within_45_days(self):
+        self.assertTrue(self.judge_exception(expires="2027-02-14")[0])
+        self.assert_blocked("more than 45 days away", expires="2027-02-15")
+
+    def test_exception_holds_for_the_assessed_version_only(self):
+        self.assert_blocked("re-assess", versions=["2"])
+
+    def test_the_only_exception_is_openssl_until_2_february(self):
+        root = os.path.join(os.path.dirname(__file__), "..")
+        triage = cve_gate.load_triage(os.path.join(root, f, "triage.json") for f in ("alpine", "python", "glibc"))
+        self.assertEqual([t["cve"] for t in triage if "maker" in t], ["CVE-2026-120664"])
+        for day, passes in (("2027-02-02", True), ("2027-02-03", False)):
+            for name in ("libssl3", "libcrypto3"):
+                comp = {"name": name, "version": "3.5.10-r0"}
+                ok, why = cve_gate.judge(comp, "CVE-2026-120664", triage, datetime.date.fromisoformat(day), "HIGH")
+                self.assertEqual(ok, passes, why)
+
     def test_high_not_affected_passes(self):
         entry = {"cve": "CVE-1", "component": "glibc", "status": "not_affected", "versions": ["2.44"],
                  "expires": "2999-01-01", "reason": "r", "ref": "u"}

@@ -131,6 +131,28 @@ class SpliceTest(unittest.TestCase):
         self.assertIn("Last change: 2026-12-12.", twice)
 
 
+class ExceptionsTest(unittest.TestCase):
+    def finding(self, pkg):
+        return {"id": "CVE-1", "pkg": pkg, "version": "3.5", "severity": "HIGH", "exception": {
+            "maker": {"rating": "Low", "ref": "https://maker/adv"}, "reason": "why", "expires": "2027-02-02"}}
+
+    def test_one_line_per_exception(self):
+        rows = [{**row(image=i), "exceptions": [self.finding("libssl3"), self.finding("libcrypto3")]} for i in ("a", "b")]
+        self.assertEqual(report.render_exceptions(rows).splitlines()[2:], [
+            "| CVE-1 | libcrypto3 3.5, libssl3 3.5 | `a:1`, `b:1` | High | [Low](https://maker/adv) | 2027-02-02 | why |"])
+
+    def test_nothing_without_exceptions(self):
+        self.assertEqual(report.render_exceptions([{**row(), "exceptions": []}]), "")
+
+    def test_a_new_exception_changes_the_readme_once(self):
+        table = report.render_table([row()])
+        once = report.splice(SpliceTest.README, table, "2026-12-11")
+        both = table + "\n\n" + report.render_exceptions([{**row(), "exceptions": [self.finding("libssl3")]}])
+        twice = report.splice(once, both, "2026-12-12")
+        self.assertIn("Last change: 2026-12-12.", twice)
+        self.assertEqual(report.splice(twice, both, "2026-12-13"), twice)
+
+
 class ResolveTest(unittest.TestCase):
     def inspect(self, created):
         manifest, image = '{"digest": "sha256:aa"}', '{"created": "%s"}' % created

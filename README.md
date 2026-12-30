@@ -1,6 +1,6 @@
 # base-images
 
-Minimal, hardened base images published to `ghcr.io/dorskfr`. The goal is not zero CVEs, which a real image cannot promise, but no known Critical or High vulnerability and a recorded reason for every other one. An image is published only when every required check passes, no Critical or High is known, and each remaining Medium, Low or Unknown finding has an entry with a reason and a reference in a triage file. They are rebuilt daily, signed, and the table below rescans what each tag points to. A zero there means no scanner or advisory source found anything; it is not a proof of absence.
+Minimal, hardened base images published to `ghcr.io/dorskfr`. The goal is not zero CVEs, which a real image cannot promise, but no known Critical or High vulnerability (a High passes only as a listed, dated [exception](#how-an-image-gets-published)) and a recorded reason for every other one. An image is published only when every required check passes, no Critical or High is known outside such an exception, and each remaining Medium, Low or Unknown finding has an entry with a reason and a reference in a triage file. They are rebuilt daily, signed, and the table below rescans what each tag points to. A zero there means no scanner or advisory source found anything; it is not a proof of absence.
 
 | Image | Tags | Upstream |
 |---|---|---|
@@ -29,7 +29,7 @@ Each candidate passes every gate below before it is pushed. The same checks resc
 | Non-root | the default user is not root | workflow step |
 | Contents | every ELF file is owned by an OS package or matches `inventory/<image>.txt`, and every library it needs resolves inside the image | `scripts/inventory.py` |
 | Runtime | the Node.js or CPython the image actually runs (`node --version`, `python3`) has no newer security release in its line (nodejs.org) or no newer patch release (python.org), and the line is not end-of-life | `scripts/runtime_gate.py` |
-| Vulnerabilities | Trivy and Grype (on a Syft SBOM) find no Critical or High and nothing else outside triage; each found an OS package inventory; their databases are under 48 h old | `scripts/scan_gate.py` |
+| Vulnerabilities | Trivy and Grype (on a Syft SBOM) find no Critical, no High without an exception and nothing else outside triage; each found an OS package inventory; their databases are under 48 h old | `scripts/scan_gate.py` |
 | Sources | every input in `glibc/sources.tsv` is the latest upstream release of its track, and NVD has no Critical or High and nothing else outside triage for it | `scripts/upstream.py`, `scripts/cve_gate.py` |
 | glibc advisories | every advisory in glibc's own repository is fixed in the glibc we build, or triaged; NVD takes weeks to add the affected versions | `scripts/glibc_advisories.py` |
 
@@ -40,7 +40,9 @@ A finding is closed only by an entry in `alpine/triage.json`, `python/triage.jso
 | `fixed` | scanner false positive: the shipped version carries the fix (`fixed_in`, one version per release line; for glibc also a position on its release branch, `2.44-98`) | until the version drops below it |
 | `patched` | the upstream fix is not released yet and `<family>/patches/<component>/<cve>.patch` is applied to the source at build time | the assessed `versions`: the next release drops the patch |
 | `not_affected`, `disputed` | the vulnerable code is not shipped or not reachable | the assessed `versions`, until `expires` |
-| `accepted` | really vulnerable, no fix exists for the shipped line; never for a Critical or High, which blocks until fixed or removed | the assessed `versions`, until `expires`; counted in the table |
+| `accepted` | really vulnerable, no fix exists for the shipped line; never for a Critical, for a High only as an exception (below) | the assessed `versions`, until `expires`; counted in the table |
+
+A High blocks until it is fixed or removed, with one narrow exception: its maker rates it lower. The `accepted` entry then also needs `maker`, with the maker's own `rating` (Moderate, Medium or Low) and a `ref` to the maker's advisory, and it must end within 45 days. Anything missing, wrong or past blocks as before. `scripts/cve_gate.py` lists the makers' advisory sites; a package that is not there gets no exception. `desktop-hardened` has none. Exceptions in force are listed under the table below.
 
 Publishing pushes the candidate, checks that the pushed config digest is the one that was scanned, signs it with cosign (keyless, GitHub OIDC), and attaches the CycloneDX SBOM and SLSA build provenance. The scan results of every run are kept as workflow artifacts for 90 days. To verify an image:
 
@@ -76,20 +78,6 @@ Severity columns count every known vulnerability, including accepted ones. Accep
 | `base-python-media:3.14` | [`020c8112a012`](https://github.com/DorskFR/base-images/pkgs/container/base-python-media) | 2026-12-30 | 0 | 0 | 2 | 4 | 3 | 6 | 41 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
 | `desktop-hardened:26.04-20261210143958` | [`11388cd1ca25`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2026-12-30 | 0 | 2 | 5226 | 105 | 4 | — | — | — | Trivy, Grype | complete |
 <!-- cve-report:end -->
-
-## base-python: libsqlite3 with two fixes
-
-Alpine 3.24 has no package for CVE-2026-154739 and CVE-2026-154740, two heap buffer overflows in SQLite's FTS5, so both
-python images carry Alpine's `sqlite-libs` 3.54.1-r1 with the library rebuilt from the same release plus upstream's two fixes.
-
-- `python/sqlite/build.sh` builds it with the options of Alpine's package and fails when a compile option or an exported
-  function differs. Once Alpine ships any other version it does nothing, the image takes Alpine's library, and the build
-  warns that `python/sqlite` can go. A finding in that version needs a new look: the triage entries hold for 3.54.1-r1 only.
-- `python/sqlite/test.sh` runs upstream's test cases under the address sanitizer: the release must overflow in the
-  function each advisory names, the patched source must pass.
-- `python/sqlite/shipped.py` fails the build when the image has that package without the rebuilt library.
-
-The package version stays 3.54.1-r1, so a scanner without this triage still reports both.
 
 ## base-glibc and base-python-media: built from source
 

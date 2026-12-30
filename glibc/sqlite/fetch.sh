@@ -1,8 +1,8 @@
 #!/bin/sh
-# fetch.sh DIR [patched]: the pinned SQLite source in DIR, with the fixes when asked for. SOURCE names another source.env.
+# fetch.sh DIR [patched]: the pinned SQLite source in DIR, with the fixes when asked for. SOURCE names the file with its URL.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-. "${SOURCE:-$here/source.env}"
+. "$SOURCE"
 mkdir -p "$1"
 cd "$1"
 wget -q -O sqlite.zip "$SQLITE_URL"

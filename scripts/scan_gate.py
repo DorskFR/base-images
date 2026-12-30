@@ -80,7 +80,10 @@ def judge(findings, triage, today=None):
         if not ok:
             f["verdict"] = "open"
         else:
-            f["verdict"] = "accepted" if cve_gate.entry_for(triage, f["id"], f["pkg"])["status"] == "accepted" else "dismissed"
+            entry = cve_gate.entry_for(triage, f["id"], f["pkg"])
+            f["verdict"] = "accepted" if entry["status"] == "accepted" else "dismissed"
+            if f["verdict"] == "accepted" and f["severity"] == "HIGH":
+                f["exception"] = {k: entry[k] for k in ("maker", "reason", "expires")}
     return findings
 
 
