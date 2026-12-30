@@ -42,13 +42,14 @@ def targets(root):
     python = ".".join(version["python"].split(".")[:2])
     with open(os.path.join(root, "desktop/Dockerfile")) as f:
         desktop = re.search(r"^FROM [^:\s]+:([^@\s]+)@", f.read(), re.M).group(1)
-    out = [{"image": i, "tag": t, "os": "alpine", "triage": "alpine/triage.json", "runtime": r, "nvd": False}
+    out = [{"image": i, "tag": t, "os": "alpine", "runtime": r, "nvd": False,
+            "triage": ["alpine/triage.json"] + (["python/triage.json"] if r == "python" else [])}
            for i, t, r in ALPINE]
-    out.append({"image": "base-static", "tag": "debian13", "os": "debian", "triage": None, "runtime": None, "nvd": False})
+    out.append({"image": "base-static", "tag": "debian13", "os": "debian", "triage": [], "runtime": None, "nvd": False})
     for image, tag, runtime in (("base-glibc", version["glibc"], None), ("base-glibc-python", python, "python"),
                                 ("base-python-media", python, "python")):
-        out.append({"image": image, "tag": tag, "os": "none", "triage": "glibc/triage.json", "runtime": runtime, "nvd": True})
-    out.append({"image": "desktop-hardened", "tag": desktop, "os": "ubuntu", "triage": None, "runtime": None, "nvd": False})
+        out.append({"image": image, "tag": tag, "os": "none", "triage": ["glibc/triage.json"], "runtime": runtime, "nvd": True})
+    out.append({"image": "desktop-hardened", "tag": desktop, "os": "ubuntu", "triage": [], "runtime": None, "nvd": False})
     return out
 
 
@@ -203,10 +204,7 @@ def scan_target(t, root, sources, nvd):
     streams = [scan_gate.trivy_findings(trivy), scan_gate.grype_findings(grype)]
     if t["nvd"]:
         streams.append(list(nvd_findings(sbom_components(read_sbom(pinned), sources), nvd)))
-    triage = []
-    if t["triage"]:
-        with open(os.path.join(root, t["triage"])) as f:
-            triage = json.load(f)
+    triage = cve_gate.load_triage(os.path.join(root, path) for path in t["triage"])
     findings = scan_gate.judge(scan_gate.merge(*streams), triage)
     t["counts"] = scan_gate.counts(findings)
     t["problems"] = scan_gate.inventory_problems(trivy, grype, t["os"]) if t["os"] != "ubuntu" else []

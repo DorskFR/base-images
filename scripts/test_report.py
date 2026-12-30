@@ -29,7 +29,7 @@ def v31(sev):
     return [{"cvssData": {"baseSeverity": sev}}]
 
 
-def row(image="base-alpine", nvd=False, runtime=None, triage="alpine/triage.json", problems=(), **counts):
+def row(image="base-alpine", nvd=False, runtime=None, triage=("alpine/triage.json",), problems=(), **counts):
     return {"image": image, "tag": "1", "nvd": nvd, "runtime": runtime, "triage": triage, "problems": list(problems),
             "runtime_cell": f"{runtime} 1 ✓" if runtime else "—", "digest": "sha256:" + "ab" * 32,
             "created": "2026-12-10", "counts": Counter(counts)}
@@ -103,7 +103,7 @@ class RenderTest(unittest.TestCase):
             "| python 3.14.10: newer |"), line)
 
     def test_untriaged_image_shows_no_accepted_column(self):
-        self.assertIn("| 0 | — | — | — |", report.render_row(row(triage=None)))
+        self.assertIn("| 0 | — | — | — |", report.render_row(row(triage=())))
 
     def test_header_matches_row_width(self):
         table = report.render_table([row()]).splitlines()
@@ -159,8 +159,8 @@ class TargetsTest(unittest.TestCase):
         self.assertRegex(ts["desktop-hardened"]["tag"], r"^\d+\.\d+-\d+$")
         self.assertRegex(ts["base-glibc-python"]["tag"], r"^\d+\.\d+$")
         for t in ts.values():
-            if t["triage"]:
-                self.assertTrue(os.path.exists(os.path.join(ROOT, t["triage"])), t)
+            for path in t["triage"]:
+                self.assertTrue(os.path.exists(os.path.join(ROOT, path)), t)
 
 
 if __name__ == "__main__":

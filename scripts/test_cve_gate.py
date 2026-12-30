@@ -82,7 +82,7 @@ class GateTest(unittest.TestCase):
 
     def test_patched_needs_the_patch_file_and_the_assessed_version(self):
         entry = {"cve": "CVE-1", "component": "ffmpeg", "status": "patched", "versions": ["9.1"], "reason": "r", "ref": "u"}
-        with tempfile.TemporaryDirectory() as root, unittest.mock.patch.object(cve_gate, "PATCHES", root):
+        with tempfile.TemporaryDirectory() as root, unittest.mock.patch.object(cve_gate, "PATCHES", [root]):
             comp = {"name": "ffmpeg", "version": "9.1"}
             self.assertFalse(cve_gate.judge(comp, "CVE-1", [entry], severity="HIGH")[0])
             os.mkdir(os.path.join(root, "ffmpeg"))
@@ -91,11 +91,11 @@ class GateTest(unittest.TestCase):
             self.assertFalse(cve_gate.judge({**comp, "version": "9.2"}, "CVE-1", [entry], severity="HIGH")[0])
 
     def test_every_carried_patch_has_a_triage_entry_and_the_reverse(self):
-        with open(os.path.join(os.path.dirname(cve_gate.PATCHES), "triage.json")) as f:
-            triaged = {(t["component"], t["cve"]) for t in json.load(f) if t["status"] == "patched"}
-        carried = {(d, f.removesuffix(".patch")) for d in os.listdir(cve_gate.PATCHES)
-                   for f in os.listdir(os.path.join(cve_gate.PATCHES, d))}
-        self.assertEqual(triaged, carried)
+        for root in cve_gate.PATCHES:
+            triage = cve_gate.load_triage([os.path.join(os.path.dirname(root), "triage.json")])
+            triaged = {(t["component"], t["cve"]) for t in triage if t["status"] == "patched"}
+            carried = {(d, f.removesuffix(".patch")) for d in os.listdir(root) for f in os.listdir(os.path.join(root, d))}
+            self.assertEqual(triaged, carried)
 
     def test_accepted_critical_or_high_fails(self):
         entry = {"cve": "CVE-1", "component": "glibc", "status": "accepted", "versions": ["2.44"],
@@ -126,7 +126,7 @@ class GateTest(unittest.TestCase):
 
     def test_repo_triage_entries_are_complete(self):
         root = os.path.join(os.path.dirname(__file__), "..")
-        for path in ("glibc/triage.json", "alpine/triage.json"):
+        for path in ("glibc/triage.json", "alpine/triage.json", "python/triage.json"):
             with open(os.path.join(root, path)) as f:
                 for t in json.load(f):
                     self.assertTrue(t["reason"] and t["ref"], t)

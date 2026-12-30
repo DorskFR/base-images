@@ -22,8 +22,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 -m unittest discover -s scripts -p 'test_*.py'
 
+  sqlite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        source: [plain, patched]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends tcl-dev
+      - run: python/sqlite/test.sh "${{ matrix.source }}"
+
   image:
-    needs: tests
+    needs: [tests, sqlite]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -32,8 +43,8 @@ jobs:
         include:
           - { name: base-alpine, context: alpine, tag: "3.24", inventory: base-alpine, os: alpine, triage: alpine/triage.json }
           - { name: base-node, context: node, tag: "26", inventory: base-node, os: alpine, triage: alpine/triage.json, runtime: node }
-          - { name: base-python, context: python/3.14, tag: "3.14", inventory: base-python-3.14, os: alpine, triage: alpine/triage.json, runtime: python }
-          - { name: base-python, context: python/3.15, tag: "3.15", inventory: base-python-3.15, os: alpine, triage: alpine/triage.json, runtime: python }
+          - { name: base-python, context: python, file: python/3.14/Dockerfile, tag: "3.14", inventory: base-python-3.14, os: alpine, triage: alpine/triage.json python/triage.json, runtime: python }
+          - { name: base-python, context: python, file: python/3.15/Dockerfile, tag: "3.15", inventory: base-python-3.15, os: alpine, triage: alpine/triage.json python/triage.json, runtime: python }
           - { name: base-static, context: static, tag: "debian13", inventory: base-static, os: debian }
     env:
       CANDIDATE: candidate:${{ matrix.tag }}
@@ -44,7 +55,7 @@ jobs:
       - uses: ./.github/actions/scanners
 
       - name: Build
-        run: docker build --no-cache -t "$CANDIDATE" "${{ matrix.context }}"
+        run: docker build --no-cache -t "$CANDIDATE" -f "${{ matrix.file || format('{0}/Dockerfile', matrix.context) }}" "${{ matrix.context }}"
 
       - name: Gate on non-root user
         run: |
@@ -55,6 +66,10 @@ jobs:
         run: |
           mkdir -p "$OUT"
           python3 scripts/inventory.py "$CANDIDATE" "inventory/${{ matrix.inventory }}.txt" --json "$OUT/inventory.json"
+
+      - name: Gate on the SQLite fixes
+        if: matrix.runtime == 'python'
+        run: docker run --rm -i -v "$PWD/python/sqlite:/sqlite:ro" "$CANDIDATE" python3 /sqlite/shipped.py
 
       - name: Gate on runtime release line
         if: matrix.runtime
@@ -72,7 +87,7 @@ jobs:
       - name: Gate on vulnerabilities
         run: |
           triage=()
-          if [ -n "${{ matrix.triage }}" ]; then triage=(--triage "${{ matrix.triage }}"); fi
+          if [ -n "${{ matrix.triage }}" ]; then triage=(--triage ${{ matrix.triage }}); fi
           python3 scripts/scan_gate.py "${{ matrix.name }}:${{ matrix.tag }}" --os "${{ matrix.os }}" "${triage[@]}" \
             --trivy "$OUT/trivy.json" --grype "$OUT/grype.json" \
             --trivy-version "$OUT/trivy-version.json" --grype-db "$OUT/grype-db.json" --json "$OUT/scan.json"
