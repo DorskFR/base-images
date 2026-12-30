@@ -67,6 +67,13 @@ jobs:
           mkdir -p "$OUT"
           python3 scripts/inventory.py "$CANDIDATE" "inventory/${{ matrix.inventory }}.txt" --json "$OUT/inventory.json"
 
+      - name: Gate on BusyBox without httpd
+        if: matrix.os == 'alpine'
+        run: |
+          applets=$(docker run --rm --entrypoint /bin/busybox "$CANDIDATE" --list)
+          grep -qx wget <<< "$applets"
+          if grep -x httpd <<< "$applets"; then echo "CVE-2026-157324 is triaged as not affected, but httpd is here" >&2; exit 1; fi
+
       - name: Gate on the SQLite fixes
         if: matrix.runtime == 'python'
         run: docker run --rm -i -v "$PWD/python/sqlite:/sqlite:ro" "$CANDIDATE" python3 /sqlite/shipped.py
