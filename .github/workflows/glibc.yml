@@ -38,6 +38,12 @@ jobs:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: python3 scripts/cve_gate.py glibc/sources.tsv glibc/triage.json
 
+      - name: Gate on zero open glibc advisories
+        run: python3 scripts/glibc_advisories.py
+
+      - name: Gate on glibc/branch being upstream's
+        run: glibc/branch/update.sh --check
+
   image:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
@@ -53,7 +59,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           mkdir -p out
-          ( python3 scripts/upstream.py check glibc/sources.tsv && python3 scripts/cve_gate.py glibc/sources.tsv glibc/triage.json ) \
+          ( python3 scripts/glibc_advisories.py && glibc/branch/update.sh --check \
+            && python3 scripts/upstream.py check glibc/sources.tsv && python3 scripts/cve_gate.py glibc/sources.tsv glibc/triage.json ) \
             > out/source-gates.log 2>&1 &
           echo $! > "$RUNNER_TEMP/source-gates.pid"
 

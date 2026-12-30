@@ -28,10 +28,11 @@ jobs:
     strategy:
       matrix:
         source: [plain, patched]
+        sqlite: [python/sqlite/source.env, glibc/sqlite.env]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends tcl-dev
-      - run: python/sqlite/test.sh "${{ matrix.source }}"
+      - run: python/sqlite/test.sh "${{ matrix.source }}" "${{ matrix.sqlite }}"
 
   image:
     needs: [tests, sqlite]

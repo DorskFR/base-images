@@ -7,7 +7,8 @@ nvd column:
   none                    data only (tzdata, CA bundle), not checked
 
 A match passes only through a triage.json entry with a reason and a ref:
-  fixed         the shipped version is at least fixed_in (a version, or one per release line)
+  fixed         the shipped version is at least fixed_in (a version, or one per release line; for glibc also a
+                position on its release branch, 2.44-98, that glibc/branch has reached)
   patched       <family>/patches/<component>/<cve>.patch is applied to the shipped version (versions)
   not_affected  assessed for the shipped version (versions) and not yet past expires
   disputed      same as not_affected
@@ -32,6 +33,7 @@ NVD = "https://services.nvd.nist.gov/rest/json"
 PRERELEASE = {"a", "alpha", "b", "beta", "c", "rc", "pre", "preview", "dev"}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATCHES = [os.path.join(ROOT, family, "patches") for family in ("glibc", "python")]
+BRANCH = os.path.join(ROOT, "glibc", "branch")
 SCOPED = {"not_affected", "disputed", "accepted"}
 
 
@@ -56,6 +58,40 @@ def is_fixed(version, fixed_in):
     if line:
         return any(version_key(version) >= version_key(f) for f in line)
     return all(version_key(version) >= version_key(f) for f in fixed_in)
+
+
+def release(ref):
+    """((2, 44), 77) for "2.44-77"; the second part is 0 for a release itself."""
+    m = re.match(r"(?:glibc-)?(\d+)\.(\d+)(?:\.\d+)*(?:-(\d+))?$", ref)
+    return ((int(m[1]), int(m[2])), int(m[3] or 0)) if m else None
+
+
+def carries(version, position, ref):
+    """Whether glibc `version` with `position` commits of its release branch contains a commit first found in `ref`."""
+    at = release(ref)
+    if at is None:
+        return False
+    line, commits = at
+    ours = release(version)[0]
+    return (line == ours and commits <= position) or (line < ours and commits == 0)
+
+
+def branch_position(version, folder=None):
+    """The position on glibc's release branch, from the one patch in glibc/branch; None when that isn't for `version`."""
+    folder = folder or BRANCH
+    names = [f for f in os.listdir(folder) if f.endswith(".patch")] if os.path.isdir(folder) else []
+    if not names:
+        return 0
+    m = re.match(r"(\d+\.\d+)-(\d+)-g[0-9a-f]{10}\.patch$", names[0])
+    return int(m[2]) if len(names) == 1 and m and m[1] == version else None
+
+
+def on_branch(comp, fixed_in):
+    """Whether the glibc we build has the fix from its release branch: fixed_in is then like "2.44-98"."""
+    if comp["name"] != "glibc" or not isinstance(fixed_in, str) or not re.match(r"\d+\.\d+-\d+$", fixed_in):
+        return False
+    position = branch_position(comp["version"])
+    return position is not None and carries(comp["version"], position, fixed_in)
 
 
 def load_sources(path, layers):
@@ -171,7 +207,7 @@ def judge(comp, cve, triage, today=None, severity=None):
         return False, "triage entry needs reason and ref"
     status = entry["status"]
     if status == "fixed":
-        if is_fixed(comp["version"], entry["fixed_in"]):
+        if on_branch(comp, entry["fixed_in"]) or is_fixed(comp["version"], entry["fixed_in"]):
             return True, f"fixed in {entry['fixed_in']}"
         return False, f"fixed in {entry['fixed_in']}, shipping {comp['version']}"
     if status == "patched":

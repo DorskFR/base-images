@@ -7,7 +7,8 @@ import json
 import sys
 
 
-def components(path, layers):
+def components(path, layers, branches=()):
+    branches = dict(b.split("=", 1) for b in branches)
     out = []
     with open(path) as f:
         for line in f:
@@ -27,11 +28,13 @@ def components(path, layers):
             if nvd.startswith("cpe:"):
                 vendor, product = nvd[4:].split(":")
                 c["cpe"] = f"cpe:2.3:a:{vendor}:{product}:{version}:*:*:*:*:*:*:*"
+            if name in branches:
+                c["properties"] = [{"name": "base-images:release-branch", "value": branches[name]}]
             out.append(c)
     return out
 
 
-def document(path, layers, compiler=None, recipe=None):
+def document(path, layers, compiler=None, recipe=None, branches=()):
     metadata = {"component": {"type": "container", "name": "base-glibc-" + "-".join(sorted(layers))}}
     if compiler:
         metadata["tools"] = {"components": [{"type": "application", "name": "compiler", "version": compiler}]}
@@ -44,7 +47,7 @@ def document(path, layers, compiler=None, recipe=None):
         "specVersion": "1.6",
         "version": 1,
         "metadata": metadata,
-        "components": components(path, layers),
+        "components": components(path, layers, branches),
     }
 
 
@@ -54,8 +57,10 @@ def main():
     ap.add_argument("layers", nargs="+")
     ap.add_argument("--compiler", help="compiler that built the components, e.g. gcc --version | head -1")
     ap.add_argument("--recipe", help="Dockerfile whose SHA-256 identifies the build options")
+    ap.add_argument("--branch", action="append", default=[], metavar="NAME=DESCRIBE",
+                    help="a component built from a release plus its release branch, e.g. glibc=2.44-117-g5c705fa2e5")
     args = ap.parse_args()
-    json.dump(document(args.sources, set(args.layers), args.compiler, args.recipe), sys.stdout, indent=2)
+    json.dump(document(args.sources, set(args.layers), args.compiler, args.recipe, args.branch), sys.stdout, indent=2)
     print()
 
 

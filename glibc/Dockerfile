@@ -20,11 +20,12 @@ RUN set -eu; mkdir /src; cd /src; \
 FROM builder AS sbom
 COPY glibc/sources.tsv /sources.tsv
 COPY glibc/Dockerfile /recipe
+COPY glibc/branch/ /branch/
 COPY scripts/sbom.py /sbom.py
-RUN set -eu; mkdir /sbom; cc="$(gcc --version | head -1)"; \
-    python3 /sbom.py /sources.tsv glibc --compiler "$cc" --recipe /recipe > /sbom/glibc.cdx.json; \
-    python3 /sbom.py /sources.tsv glibc python --compiler "$cc" --recipe /recipe > /sbom/python.cdx.json; \
-    python3 /sbom.py /sources.tsv glibc python media --compiler "$cc" --recipe /recipe > /sbom/media.cdx.json
+RUN set -eu; mkdir /sbom; cc="$(gcc --version | head -1)"; branch="$(basename /branch/*.patch .patch)"; \
+    python3 /sbom.py /sources.tsv glibc --compiler "$cc" --recipe /recipe --branch "glibc=$branch" > /sbom/glibc.cdx.json; \
+    python3 /sbom.py /sources.tsv glibc python --compiler "$cc" --recipe /recipe --branch "glibc=$branch" > /sbom/python.cdx.json; \
+    python3 /sbom.py /sources.tsv glibc python media --compiler "$cc" --recipe /recipe --branch "glibc=$branch" > /sbom/media.cdx.json
 
 FROM builder AS gcc
 COPY --from=fetch /src/gcc-*.tar.xz /src/
@@ -42,7 +43,10 @@ RUN set -eu; mkdir /build; cd /build; tar -xf /src/gcc-*.tar.xz --strip-componen
 
 FROM builder AS glibc
 COPY --from=fetch /src/glibc-*.tar.xz /src/
+COPY glibc/branch/ /branch/
 RUN set -eu; mkdir /build; cd /build; tar -xf /src/glibc-*.tar.xz --strip-components=1; \
+    for p in /branch/*.patch; do patch -p1 -F0 -i "$p"; done; \
+    find . -name configure -exec touch {} +; \
     mkdir obj; cd obj; \
     ../configure --prefix=/usr --disable-werror --enable-kernel=5.4 --enable-stack-protector=strong \
       --enable-bind-now --enable-fortify-source --disable-nscd --disable-timezone-tools; \
@@ -53,6 +57,7 @@ RUN set -eu; mkdir /build; cd /build; tar -xf /src/glibc-*.tar.xz --strip-compon
     find /out -name '*.a' -delete; find /out -name '*.o' -delete; \
     find /out/lib64 /out/usr/lib64 -maxdepth 1 -name '*.so' ! -name 'ld-linux*' -delete; \
     find /out -name '*.so*' -type f -exec strip --strip-debug {} +; \
+    grep -q OUTPUT_CHARSET "$(find /out -name 'ld-linux-x86-64.so.2' | head -1)"; \
     rm -rf /build
 
 FROM builder AS rootfs
@@ -103,7 +108,9 @@ RUN set -eu; mkdir /build; cd /build; tar -xf /src/bzip2-*.tar.gz --strip-compon
     cp libbz2.so.1.0.8 /usr/local/lib/; \
     ln -s libbz2.so.1.0.8 /usr/local/lib/libbz2.so.1.0; ln -s libbz2.so.1.0 /usr/local/lib/libbz2.so; \
     cp bzlib.h /usr/local/include/; rm -rf /build
+COPY glibc/patches/sqlite/ /patches/
 RUN set -eu; mkdir /build; cd /build; tar -xf /src/sqlite-*.tar.gz --strip-components=1; \
+    for p in /patches/*.patch; do patch -F0 -i "$p" sqlite3.c; done; rm -rf /patches; \
     ./configure --prefix=/usr/local --libdir=/usr/local/lib --disable-static; \
     make -j"$(nproc)"; make install; rm -rf /build
 RUN set -eu; mkdir /build; cd /build; tar -xf /src/expat-*.tar.xz --strip-components=1; \
