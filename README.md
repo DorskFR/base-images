@@ -31,12 +31,13 @@ Each candidate passes every gate below before it is pushed. The same checks resc
 | Runtime | the Node.js or CPython the image actually runs (`node --version`, `python3`) has no newer security release in its line (nodejs.org) or no newer patch release (python.org), and the line is not end-of-life | `scripts/runtime_gate.py` |
 | Vulnerabilities | Trivy and Grype (on a Syft SBOM) find no Critical or High and nothing else outside triage; each found an OS package inventory; their databases are under 48 h old | `scripts/scan_gate.py` |
 | Sources | every input in `glibc/sources.tsv` is the latest upstream release of its track, and NVD has no Critical or High and nothing else outside triage for it | `scripts/upstream.py`, `scripts/cve_gate.py` |
+| glibc advisories | every advisory in glibc's own repository is fixed in the glibc we build, or triaged; NVD takes weeks to add the affected versions | `scripts/glibc_advisories.py` |
 
 A finding is closed only by an entry in `alpine/triage.json`, `python/triage.json`, `glibc/triage.json` or `desktop/triage.json`, each with a reason and a reference:
 
 | Status | Meaning | Scope |
 |---|---|---|
-| `fixed` | scanner false positive: the shipped version carries the fix (`fixed_in`, one version per release line) | until the version drops below it |
+| `fixed` | scanner false positive: the shipped version carries the fix (`fixed_in`, one version per release line; for glibc also a position on its release branch, `2.44-98`) | until the version drops below it |
 | `patched` | the upstream fix is not released yet and `<family>/patches/<component>/<cve>.patch` is applied to the source at build time | the assessed `versions`: the next release drops the patch |
 | `not_affected`, `disputed` | the vulnerable code is not shipped or not reachable | the assessed `versions`, until `expires` |
 | `accepted` | really vulnerable, no fix exists for the shipped line; never for a Critical or High, which blocks until fixed or removed | the assessed `versions`, until `expires`; counted in the table |
@@ -99,6 +100,10 @@ The package version stays 3.54.1-r1, so a scanner without this triage still repo
 | `base-python-media` | `3.14` | + ffmpeg 9.1 with libopus and NVENC/NVDEC (driver ≥ 570), espeak-ng with its data (`PHONEMIZER_ESPEAK_LIBRARY` is set) |
 
 `base-glibc-python:3.14-ffmpeg` still exists in the registry but is no longer built, so it gets no security fixes: use `base-python-media:3.14`.
+
+glibc is the release plus the fixes of its release branch: `glibc/branch/2.44-117-g5c705fa2e5.patch` is upstream's own diff
+from 2.44 to commit 117 of `release/2.44/master`, and every run compares it with upstream. When an advisory names a later
+commit, the gate fails: `glibc/branch/update.sh` writes the new patch. With the next glibc release the patch goes.
 
 For software that needs glibc: CUDA/torch and other manylinux wheels, dynamically linked binaries. Every component is compiled from the upstream release pinned by SHA-256 in `glibc/sources.tsv` (`glibc/Dockerfile`); nothing from the Debian builder ships. No shell and no package manager; the images run as uid 65532.
 

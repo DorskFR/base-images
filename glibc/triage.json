@@ -474,5 +474,220 @@
     "expires": "2027-02-15",
     "reason": "Medium: a video with unassigned colour primaries crashes the process during 3D LUT colour mapping. The fix is an open upstream pull request (26832); no release carries it.",
     "ref": "https://code.ffmpeg.org/FFmpeg/FFmpeg/issues/26788"
+  },
+  {
+    "cve": "CVE-2023-5156",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.39",
+    "reason": "getaddrinfo: DoS due to memory leak. Fixed on the main line before 2.39. The advisory lists only the older release branches.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2023-0005;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-18374",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-40",
+    "reason": "Buffer overflow in fopen mode argument processing. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0015;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-89092",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-55",
+    "reason": "Stack overflow in nscd due to unbounded alloca use. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0016;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-19499",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-29",
+    "reason": "Buffer overflow in strfmon and strfmon_l right-justification padding. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0017;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-19542",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-26",
+    "reason": "Stack-based out-of-bounds write in tdelete during tree rebalancing. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0018;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-77117",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-30",
+    "reason": "SHIFT_JISX0213 decoding may hang on crafted input. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0019;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-80489",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-31",
+    "reason": "EUC_JISX0213 decoding may hang on crafted input. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0020;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-8674",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-48",
+    "reason": "Assertion failure in the DNS stub resolver with a long search domain. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0021;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-86805",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-49",
+    "reason": "AT_SECURE programs may load attacker-controlled code via $ORIGIN. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0022;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-95818",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-49",
+    "reason": "AT_SECURE program buffer overflow via $ORIGIN processing. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0023;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-97399",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-57",
+    "reason": "One-byte overread in strncasecmp on Power8. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0024;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-84243",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-77",
+    "reason": "gettext: Directory traversal via the LANGUAGE environment variable. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0025;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-115819",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-79",
+    "reason": "scanf %s and %[ one-byte buffer overflow in wide character conversion. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0027;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-100290",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-78",
+    "reason": "Double free after allocation failure in regcomp and regexec. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0028;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-121757",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-95",
+    "reason": "CP949 decoder may read past input. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0029;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-121758",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-83",
+    "reason": "ISO-2022-CN-EXT decoder may read past input. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0030;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-124024",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-93",
+    "reason": "IBM1390/IBM1399 encoders may read past input. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0031;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-126765",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-87",
+    "reason": "Double free after allocation failure in glob. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0032;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-136270",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-98",
+    "reason": "Privilege escalation in AT_SECURE programs using OUTPUT_CHARSET. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0033;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-145112",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-102",
+    "reason": "Double free after allocation failure in regcomp and regexec. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0034;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-146837",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-108",
+    "reason": "catopen: Directory traversal via the LANG environment variable. Fixed on the release branch by commit cea36da5af, in glibc/branch. The advisory has no fix commit yet.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0035;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-146838",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-97",
+    "reason": "Potential buffer overflow in wcrtomb and wcsrtombs with the CP1255 charset. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0036;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-148716",
+    "component": "glibc",
+    "status": "fixed",
+    "fixed_in": "2.44-107",
+    "reason": "Potential buffer overread with crafted DNS response and RES_NOAAAA. Fixed on the release branch, in glibc/branch.",
+    "ref": "https://sourceware.org/git/?p=glibc.git;a=blob;f=advisories/GLIBC-SA-2026-0037;hb=refs/heads/master"
+  },
+  {
+    "cve": "CVE-2026-154739",
+    "component": "sqlite",
+    "status": "patched",
+    "versions": [
+      "3.55.0"
+    ],
+    "reason": "High: heap buffer overflow in FTS5 NEAR queries. Upstream fix, not in a release yet; python/sqlite/test.sh shows the overflow without it and none with it.",
+    "ref": "https://github.com/sqlite/sqlite/commit/2f98790dd224128726c92a5771334d50fbab5f3a"
+  },
+  {
+    "cve": "CVE-2026-154740",
+    "component": "sqlite",
+    "status": "patched",
+    "versions": [
+      "3.55.0"
+    ],
+    "reason": "High: heap buffer overflow in fts5MergePrefixLists(). Upstream fix, not in a release yet; python/sqlite/test.sh shows the overflow without it and none with it.",
+    "ref": "https://github.com/sqlite/sqlite/commit/2e21a28e8d6f579abceae3e995797a866e83356e"
+  },
+  {
+    "cve": "CVE-2026-155675",
+    "component": "ffmpeg",
+    "status": "accepted",
+    "versions": [
+      "9.1"
+    ],
+    "expires": "2027-03-14",
+    "reason": "Low: the setts bitstream filter keeps a packet across av_bsf_flush(), so an application that reuses one filter context across streams can leak a packet. The fix is an open upstream pull request; no release carries it.",
+    "ref": "https://code.ffmpeg.org/FFmpeg/FFmpeg/pulls/26216"
   }
 ]
