@@ -68,15 +68,15 @@ Severity columns count every known vulnerability, including accepted ones. Accep
 
 | Image | Digest | Built | Critical | High | Medium | Low | Fixable | Accepted | Dismissed | Runtime | Sources | Coverage |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|---|
-| `base-alpine:3.24` | [`a99f58d200e6`](https://github.com/DorskFR/base-images/pkgs/container/base-alpine) | 2026-12-30 | 0 | 2 | 3 | 0 | 0 | 5 | 3 | — | Trivy, Grype | complete |
-| `base-node:26` | [`879a3ac56760`](https://github.com/DorskFR/base-images/pkgs/container/base-node) | 2026-12-30 | 0 | 2 | 3 | 0 | 0 | 5 | 3 | node 26.15.1 ✓ | Trivy, Grype, nodejs.org | complete |
-| `base-python:3.14` | [`140586bd91e9`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-30 | 0 | 2 | 14 | 2 | 4 | 18 | 13 | python 3.14.11 ✓ | Trivy, Grype, python.org | complete |
-| `base-python:3.15` | [`38578f512c14`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-30 | 0 | 2 | 13 | 2 | 3 | 17 | 13 | python 3.15.3 ✓ | Trivy, Grype, python.org | complete |
+| `base-alpine:3.24` | [`5ea2dbd0c291`](https://github.com/DorskFR/base-images/pkgs/container/base-alpine) | 2026-12-31 | 0 | 2 | 3 | 0 | 0 | 5 | 3 | — | Trivy, Grype | complete |
+| `base-node:26` | [`e6e08c10b5bb`](https://github.com/DorskFR/base-images/pkgs/container/base-node) | 2026-12-31 | 0 | 2 | 3 | 0 | 0 | 5 | 3 | node 26.15.1 ✓ | Trivy, Grype, nodejs.org | complete |
+| `base-python:3.14` | [`86f1b143037b`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-31 | 0 | 2 | 14 | 2 | 4 | 18 | 11 | python 3.14.11 ✓ | Trivy, Grype, python.org | complete |
+| `base-python:3.15` | [`9d161beb8d0b`](https://github.com/DorskFR/base-images/pkgs/container/base-python) | 2026-12-31 | 0 | 2 | 13 | 2 | 3 | 17 | 11 | python 3.15.3 ✓ | Trivy, Grype, python.org | complete |
 | `base-static:debian13` | [`1306fdf38923`](https://github.com/DorskFR/base-images/pkgs/container/base-static) | — | 0 | 0 | 0 | 0 | 0 | — | — | — | Trivy, Grype | complete |
 | `base-glibc:2.44` | [`d885cd8f34fe`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc) | 2026-12-30 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | — | Trivy, Grype, NVD | complete |
 | `base-glibc-python:3.14` | [`909ccb4888c6`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc-python) | 2026-12-30 | 0 | 0 | 1 | 2 | 3 | 3 | 10 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
 | `base-python-media:3.14` | [`020c8112a012`](https://github.com/DorskFR/base-images/pkgs/container/base-python-media) | 2026-12-30 | 0 | 0 | 2 | 4 | 3 | 6 | 41 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
-| `desktop-hardened:26.04-20261210143958` | [`9fd5804c7af9`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2026-12-30 | 0 | 2 | 5226 | 105 | 4 | — | — | — | Trivy, Grype | complete |
+| `desktop-hardened:26.04-20261210143958` | [`9fd5804c7af9`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2026-12-30 | 0 | 2 | 5372 | 105 | 4 | — | — | — | Trivy, Grype | complete |
 
 | Exception | Packages | Images | Scanners | Maker | Until | Reason |
 |---|---|---|---|---|---|---|
