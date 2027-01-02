@@ -29,7 +29,7 @@ Each candidate passes every gate below before it is pushed. The same checks resc
 | Non-root | the default user is not root | workflow step |
 | Contents | every ELF file is owned by an OS package or matches `inventory/<image>.txt`, and every library it needs resolves inside the image | `scripts/inventory.py` |
 | Runtime | the Node.js or CPython the image actually runs (`node --version`, `python3`) has no newer security release in its line (nodejs.org) or no newer patch release (python.org), and the line is not end-of-life | `scripts/runtime_gate.py` |
-| Vulnerabilities | Trivy and Grype (on a Syft SBOM) find no Critical, no High without an exception and nothing else outside triage; each found an OS package inventory; their databases are under 48 h old | `scripts/scan_gate.py` |
+| Vulnerabilities | Trivy and Grype (on a Syft SBOM) find no Critical, no High without an exception and nothing else outside triage; each found an OS package inventory; their databases are under 48 h old (an older Trivy list only warns while Grype's is fresh) | `scripts/scan_gate.py` |
 | Sources | every input in `glibc/sources.tsv` is the latest upstream release of its track, and NVD has no Critical or High and nothing else outside triage for it | `scripts/upstream.py`, `scripts/cve_gate.py` |
 | glibc advisories | every advisory in glibc's own repository is fixed in the glibc we build, or triaged; NVD takes weeks to add the affected versions | `scripts/glibc_advisories.py` |
 

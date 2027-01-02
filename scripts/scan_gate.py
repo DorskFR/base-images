@@ -135,8 +135,9 @@ def parse_time(s):
 
 
 def db_problems(trivy_version, grype_status, max_age_hours, now=None):
+    """(problems, ages, warnings). An old Trivy list only warns while Grype's own list is fresh: no build means no patches either."""
     now = now or datetime.datetime.now(datetime.timezone.utc)
-    problems, ages = [], {}
+    problems, ages, old = [], {}, {}
     stamps = {
         "trivy": (trivy_version.get("VulnerabilityDB") or {}).get("UpdatedAt"),
         "grype": grype_status.get("built"),
@@ -148,11 +149,13 @@ def db_problems(trivy_version, grype_status, max_age_hours, now=None):
         age = (now - parse_time(stamp)).total_seconds() / 3600
         ages[name] = round(age, 1)
         if age > max_age_hours:
-            problems.append(f"{name} database is {age:.0f}h old (limit {max_age_hours}h)")
-    return problems, ages
+            old[name] = f"{name} database is {age:.0f}h old (limit {max_age_hours}h)"
+    if list(old) == ["trivy"] and "grype" in ages:
+        return problems, ages, [f"{old['trivy']}: newer holes were looked up by Grype alone, its list is {ages['grype']:.0f}h old"]
+    return problems + list(old.values()), ages, []
 
 
-def render(image, findings, problems, ages):
+def render(image, findings, problems, ages, warnings=()):
     c = counts(findings)
     lines = [f"## {image}", ""]
     if ages:
@@ -166,6 +169,8 @@ def render(image, findings, problems, ages):
                 f"{'+'.join(sorted(f['scanners']))} | {f['verdict']}: {f['why']} |"
             )
         lines.append("")
+    for w in warnings:
+        lines.append(f"- **WARNING**: {w}")
     for p in problems:
         lines.append(f"- coverage: {p}")
     lines.append(f"open {c['open']}, accepted {c['accepted']}, dismissed {c['dismissed']}")
@@ -200,18 +205,21 @@ def main():
     problems = inventory_problems(trivy, grype, args.expect_os)
     if args.syft and args.declared:
         problems += declared_problems(load(args.syft), args.declared)
-    ages = {}
+    ages, warnings = {}, []
     if args.trivy_version or args.grype_db:
-        db, ages = db_problems(load(args.trivy_version, {}), load(args.grype_db, {}), args.max_db_age_hours)
+        db, ages, warnings = db_problems(load(args.trivy_version, {}), load(args.grype_db, {}), args.max_db_age_hours)
         problems += db
-    text = render(args.image, findings, problems, ages)
+    text = render(args.image, findings, problems, ages, warnings)
     sys.stdout.write(text)
+    if os.environ.get("GITHUB_ACTIONS"):
+        for w in warnings:
+            print(f"::warning title={args.image}::{w}")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
             f.write(text)
     if args.json:
         with open(args.json, "w") as f:
-            json.dump({"image": args.image, "problems": problems, "db_age_hours": ages,
+            json.dump({"image": args.image, "problems": problems, "warnings": warnings, "db_age_hours": ages,
                        "findings": [{**x, "scanners": sorted(x["scanners"])} for x in findings]}, f, indent=2)
     c = counts(findings)
     return 1 if c["open"] or problems else 0
