@@ -102,11 +102,22 @@ class ScanGateTest(unittest.TestCase):
     def test_stale_databases_fail(self):
         now = datetime.datetime(2026, 12, 14, 12, tzinfo=datetime.timezone.utc)
         fresh = ({"VulnerabilityDB": {"UpdatedAt": "2026-12-14T06:11:20.665019061Z"}}, {"built": "2026-12-13T20:00:00Z"})
-        problems, ages = scan_gate.db_problems(*fresh, 48, now)
-        self.assertEqual(problems, [])
+        problems, ages, warnings = scan_gate.db_problems(*fresh, 48, now)
+        self.assertEqual((problems, warnings), ([], []))
         self.assertEqual(ages["trivy"], 5.8)
-        problems, _ = scan_gate.db_problems({"VulnerabilityDB": {"UpdatedAt": "2026-12-10T00:00:00Z"}}, {}, 48, now)
+        problems, _, _ = scan_gate.db_problems({"VulnerabilityDB": {"UpdatedAt": "2026-12-10T00:00:00Z"}}, {}, 48, now)
         self.assertEqual(len(problems), 2)
+
+    def test_an_old_trivy_list_only_warns_while_grypes_is_fresh(self):
+        now = datetime.datetime(2026, 12, 14, 12, tzinfo=datetime.timezone.utc)
+        old, fresh = "2026-12-10T00:00:00Z", "2026-12-13T20:00:00Z"
+        problems, _, warnings = scan_gate.db_problems({"VulnerabilityDB": {"UpdatedAt": old}}, {"built": fresh}, 48, now)
+        self.assertEqual(problems, [])
+        self.assertIn("trivy database is 108h old", warnings[0])
+        self.assertIn("WARNING", scan_gate.render("x", [], problems, {}, warnings))
+        for trivy_at, grype_at, count in ((fresh, old, 1), (old, old, 2), (None, fresh, 1)):
+            problems, _, warnings = scan_gate.db_problems({"VulnerabilityDB": {"UpdatedAt": trivy_at}}, {"built": grype_at}, 48, now)
+            self.assertEqual((len(problems), warnings), (count, []))
 
 
 if __name__ == "__main__":
