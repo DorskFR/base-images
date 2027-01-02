@@ -76,7 +76,7 @@ Severity columns count every known vulnerability, including accepted ones. Accep
 | `base-glibc:2.44` | [`d885cd8f34fe`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc) | 2026-12-30 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | — | Trivy, Grype, NVD | complete |
 | `base-glibc-python:3.14` | [`909ccb4888c6`](https://github.com/DorskFR/base-images/pkgs/container/base-glibc-python) | 2026-12-30 | 0 | 0 | 1 | 2 | 3 | 3 | 10 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
 | `base-python-media:3.14` | [`020c8112a012`](https://github.com/DorskFR/base-images/pkgs/container/base-python-media) | 2026-12-30 | 0 | 0 | 2 | 4 | 3 | 6 | 41 | python 3.14.11 ✓ | Trivy, Grype, NVD, python.org | complete |
-| `desktop-hardened:26.04-20261210143958` | [`9001a4557d31`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2027-01-01 | 0 | 2 | 5449 | 105 | 4 | — | — | — | Trivy, Grype | complete |
+| `desktop-hardened:26.04-20261210143958` | [`98beece990c1`](https://github.com/DorskFR/base-images/pkgs/container/desktop-hardened) | 2027-01-02 | 0 | 2 | 5449 | 105 | 4 | — | — | — | Trivy, Grype | complete |
 
 | Exception | Packages | Images | Scanners | Maker | Until | Reason |
 |---|---|---|---|---|---|---|
